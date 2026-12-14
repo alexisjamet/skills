@@ -1,83 +1,77 @@
 ---
 name: new-skill
-description: "Creates a new Claude skill in its own GitHub repository, installable and released exactly like the user's other skills: Claude Code plugin and marketplace, plain-skill install, claude.ai zip, semantic versions, a CHANGELOG, one README layout, and a GitHub Actions workflow that checks every pull request and publishes each release with its zip. Also brings an existing skill repository up to that standard, and ships a new version of one. Use when the user types /new-skill, asks to create, generate, scaffold or publish a skill or a plugin (« crée un skill », « nouveau skill », « génère un skill »), asks to align or fix the README, install instructions, versioning or release workflow of a skill repository (/new-skill update), or to release a new version of a skill."
+description: "Create, align or release a skill repository on the shared standard: plugin, skills.sh, claude.ai zip, versions, release workflow."
+disable-model-invocation: true
+argument-hint: "[idea for a new skill | update | release]"
 allowed-tools: 'Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/scaffold.py *) Bash(python3 "${CLAUDE_SKILL_DIR}/scripts/scaffold.py" *) Bash(python3 .github/scripts/check.py *)'
 ---
 
 # /new-skill: one standard for every skill repository
 
-Every skill the user publishes lives in its own GitHub repository, laid out, installed, versioned and released the same way. The user should never have to explain that again: this skill holds the standard, and `scripts/scaffold.py` writes it. Do not hand-write the files it generates, and do not improvise install instructions: they come from `assets/readme/` and were checked against the Claude Code CLI.
+Every skill the user publishes lives in its own GitHub repository, laid out, installed, versioned and released the same way. `scripts/scaffold.py` writes that standard and `.github/scripts/check.py` enforces it; the install instructions come from `assets/readme/`, checked against the real CLIs. Let them do their part: generate, then write only what is the skill's own.
 
-Read [`references/standard.md`](references/standard.md) once before your first change: it is the specification, and what follows is the procedure.
+`scaffold.py` is in this skill's directory (`${CLAUDE_SKILL_DIR}`). [`references/standard.md`](references/standard.md) is the specification: read it before changing a repository's layout, manifests or workflow.
 
-Three modes, chosen from the request:
+Pick the mode from what follows `/new-skill`:
 
-| Request | Mode |
+| Argument | Mode |
 | --- | --- |
-| `/new-skill` followed by an idea, "create a skill that…" | **create** |
-| `/new-skill update [repo or path]`, "align / fix the README / the release of this skill" | **update** |
-| "release / publish a new version of the skill", a change to a skill already in the standard | **release** |
+| an idea, a description of a skill | **Create** |
+| `update`, optionally a repository or a path | **Update** |
+| `release` | **Release** |
 
 ## Create
 
-1. **Understand the skill** from the conversation. Ask only what you cannot infer, in one message: what it does and when it should trigger. Then decide, and state in your plan:
-   - **name**: kebab-case, short, the command people will type (`/name`); never `claude` or `anthropic` in it;
-   - **repository**: `OWNER/<name>-skill` (or `<name>` when the name already ends in `-skill`);
-   - **owner**: `gh api user --jq .login`, else the owner of the current repository's `origin`, else ask; **author**: `git config user.name`, else the owner;
-   - **language** (`fr` or `en`) of the README and CHANGELOG: the one the user uses with this skill, else the one they are writing in. SKILL.md itself may be in either; write it in the language the skill must answer in when that matters.
-2. **Create the repository**, public: plugin users and the zip download need to reach it.
+1. **Settle the skill.** From the conversation, work out what the skill does and when it runs; ask the user, in one message, only for what you cannot infer. Then decide and state:
+   - **invocation**, with the test in [`references/writing.md`](references/writing.md), section 1: model-invoked, or user-invoked for a skill that only runs when typed or that acts outward;
+   - **name**: kebab-case, short, the command people will type, without `claude` or `anthropic`;
+   - **repository**: `OWNER/<name>-skill`, or `OWNER/<name>` when the name already ends in `-skill`;
+   - **owner**: `gh api user --jq .login`, else the owner of the current repository's `origin`; **author**: `git config user.name`, else the owner;
+   - **language** of the README and CHANGELOG, `fr` or `en`: the one the user uses with this skill.
+
+   Done when each of these has a value the user has seen.
+2. **Create the repository**, public, since plugin users, skills.sh and the zip download all need to reach it. Check that `gh api repos/OWNER/REPO` answers 404, then:
    ```bash
    gh api user/repos -f name=REPO -f description="ONE SENTENCE" -F private=false
    ```
-   Check first that it does not exist (`gh api repos/OWNER/REPO`). If the environment only lets you create a private repository, create it private and tell the user to make it public (Settings, General, Danger Zone, Change visibility) before anyone installs it. In a cloud session, attach the new repository to the session before cloning it.
-3. **Scaffold** into an empty clone or folder:
+   Where the environment allows only private repositories, create it private and tell the user to make it public (Settings, General, Danger Zone, Change visibility) before anyone installs it. In a cloud session, attach the new repository to the session. Done when the empty repository exists and you can push to it.
+3. **Scaffold** into the empty clone:
    ```bash
    python3 ${CLAUDE_SKILL_DIR}/scripts/scaffold.py create DIR --name NAME --owner OWNER --author "AUTHOR" \
-     --lang fr --description "ONE SENTENCE" --keywords "k1,k2,k3"
+     --lang fr --invocation model --description "ONE SENTENCE" --keywords "k1,k2,k3"
    ```
-4. **Write what is the skill's own**, replacing every `TODO` (the check refuses to release while one is left):
-   - `skills/NAME/SKILL.md`: see *Writing the skill* below;
-   - `README.md`: the pitch, a usage block with real examples, *what it does*, the compatibility table, and any section the skill needs (how it works, configuration, tests). Leave the `skill-kit` blocks as they are;
-   - the descriptions in `.claude-plugin/plugin.json` and `marketplace.json`: one sentence, the same in both and in the repository's description; `category` and `keywords` to fit.
-   - scripts get tests in `tests/*.test.sh` or `tests/*.test.py`: the workflow runs them all.
-5. **Check**, and fix until all pass:
-   ```bash
-   python3 .github/scripts/check.py && python3 .github/scripts/check.py --build dist
-   claude plugin validate --strict .          # when the claude CLI is installed
-   ```
-6. **Publish**: commit everything as the repository's first commit on `main` and push it. That is the creation of the repository, not a change to review, so no pull request. The workflow then publishes `v1.0.0` with `NAME.zip`. If the session only lets you push another branch, push that one and tell the user to make it the default branch named `main` (or to merge it into `main`), since releases are made from `main`.
-7. **Report** in a few lines: the repository URL, the one-line install (`claude plugin install NAME --marketplace OWNER/REPO`), and whether the release is out (`gh api repos/OWNER/REPO/releases/latest --jq '.tag_name, (.assets[].name)'`, once the workflow has run).
+4. **Write what is the skill's own**, following [`references/writing.md`](references/writing.md):
+   - `skills/NAME/SKILL.md`: description, steps with their completion criteria, `references/` and `scripts/` as the branches need;
+   - `README.md`: the pitch, a usage block with real invocations, *what it does*, the compatibility table, and the sections the skill needs. The `skill-kit` blocks stay as generated;
+   - the one-sentence description, identical in `plugin.json`, the marketplace entry, `metadata` and the GitHub repository; `category` and `keywords` to fit;
+   - a test in `tests/*.test.sh` or `tests/*.test.py` for each script.
+
+   Done when the writing checklist at the end of `references/writing.md` is all yes and no `TODO` is left.
+5. **Check**: `python3 .github/scripts/check.py`, `python3 .github/scripts/check.py --build dist`, and `claude plugin validate --strict .` when the `claude` CLI is installed. Done when all three pass.
+6. **Publish**: commit everything as the repository's first commit on `main` and push it; this is the repository's creation, so it goes straight to `main`. The workflow then publishes `v1.0.0` with `NAME.zip`. Where the session may push only another branch, push that one and ask the user to make it `main`, since releases are made from `main`. Done when the release exists: `gh api repos/OWNER/REPO/releases/latest --jq '.tag_name, (.assets[].name)'`.
+7. **Report** in three lines: the repository URL, `claude plugin install NAME --marketplace OWNER/REPO`, and the release.
 
 ## Update
 
-For a skill repository that predates the standard or an older version of it.
+For a repository that predates the standard or an older version of it.
 
-1. Run, from its root:
-   ```bash
-   python3 ${CLAUDE_SKILL_DIR}/scripts/scaffold.py update .
-   ```
-   It rewrites the managed files, normalises the manifests (keeping descriptions, keywords and version), refreshes the README blocks and prints a `todo` line for what needs you.
-2. Work through every `todo`:
-   - **README without the blocks**: replace its install, update and release sections with `<!-- skill-kit:install LANG -->…<!-- /skill-kit:install -->` and `<!-- skill-kit:release LANG -->…<!-- /skill-kit:release -->` (any content between the markers: update fills it), put the sections in the standard order (references/standard.md), keep the rest of the text, then run update again.
-   - **another workflow** that published releases or zips: delete it, the standard one does both. Keep a workflow that does something else.
-   - **no CHANGELOG.md**: rebuild it from the releases and tags (`gh api repos/OWNER/REPO/releases`, `git log`), one entry per released version, newest first, in the README's language.
-   - tests that only checked what `check.py` now checks (frontmatter, manifests): delete them; keep the others in `tests/`.
-3. Check as in *Create*, step 5. A change limited to the repository (README, workflow, manifests) needs no new version; one that touches `skills/` does: see *Release*.
-4. Deliver it like any change to that repository: a branch and a pull request, unless the user said otherwise.
+1. From its root, run `python3 ${CLAUDE_SKILL_DIR}/scripts/scaffold.py update .`. It rewrites the managed files, normalises the manifests (descriptions, keywords and version kept), refreshes the README blocks, and prints a `todo` line for each thing that needs you.
+2. Resolve every `todo`:
+   - **README without its blocks**: put `<!-- skill-kit:install LANG -->` … `<!-- /skill-kit:install -->` where the install and update sections were, and `<!-- skill-kit:release LANG -->` … `<!-- /skill-kit:release -->` where the release section was (the content between the markers is filled in by `update`), order the sections as `references/standard.md` says, and run `update` again;
+   - **another workflow** that publishes releases or zips: delete it, the standard one does both; a workflow with another job stays;
+   - **no CHANGELOG.md**: rebuild it from `gh api repos/OWNER/REPO/releases` and `git log`, one entry per released version, newest first, in the README's language;
+   - **tests that only check frontmatter or manifests**: delete them, `check.py` covers both.
+3. Review each `SKILL.md` against [`references/writing.md`](references/writing.md), invocation and description first. A change to `skills/` ships with a new version: see *Release*.
+4. Check as in *Create*, step 5, then deliver as any change to that repository: a branch and a pull request, unless the user said otherwise.
+
+Done when `scaffold.py update .` prints `already up to date`, `check.py` passes, and the pull request is open.
 
 ## Release
 
-When a change touches `skills/`, it ships with a new version, or plugin users never receive it:
+A change to `skills/` reaches plugin users only with a new version.
 
-1. raise `version` in `.claude-plugin/plugin.json` (patch for a fix, minor for an addition, major for a breaking change);
-2. add `## X.Y.Z — YYYY-MM-DD` at the top of `CHANGELOG.md`, with what changed for the people who use the skill;
-3. open the pull request. Once it is merged into `main`, the workflow tags `vX.Y.Z`, publishes the release with those notes and attaches the zip. Never create tags or releases by hand.
+1. Raise `version` in `.claude-plugin/plugin.json`: patch for a fix, minor for an addition, major for a breaking change.
+2. Add `## X.Y.Z — YYYY-MM-DD` at the top of `CHANGELOG.md`, with what changed for the people who use the skill.
+3. Open the pull request. Once it is merged into `main`, the workflow tags `vX.Y.Z`, publishes the release with those notes and attaches the zip; tags and releases come from the workflow only.
 
-On a pull request, the workflow fails when `skills/` changed and the version did not go up.
-
-## Writing the skill
-
-- **Description** (frontmatter): what the skill does and when to use it, in the third person, with the words users will actually type, including the slash command and phrases in the user's language. It decides when the skill triggers, so be concrete and a little pushy. 1024 characters at most, no angle brackets (claude.ai strips them as tags); quote it as one YAML string.
-- **Body**: instructions to Claude, imperative, explaining the why. Under 500 lines; move long reference material to `references/`, templates to `assets/`, deterministic work to `scripts/`, and say when to read or run each, with `${CLAUDE_SKILL_DIR}/…` paths.
-- **allowed-tools**: one space-separated string listing only what the skill needs without prompting, such as its own scripts.
-- Say what happens outside Claude Code (claude.ai and Desktop have no local repository and no `gh`), and mirror it in the README's compatibility table.
+Done when `python3 .github/scripts/check.py --base origin/main` passes and the pull request is open.

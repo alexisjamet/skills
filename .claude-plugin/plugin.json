@@ -1,6 +1,6 @@
 {
   "name": "new-skill",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Crée un skill Claude dans son propre dépôt GitHub, installable et publié comme tous les autres : plugin Claude Code, zip claude.ai, versions, changelog et GitHub Action de release ; aligne aussi un dépôt existant sur ce standard.",
   "author": { "name": "Alexis Jamet", "url": "https://github.com/alexisjamet" },
   "homepage": "https://github.com/alexisjamet/new-skill",

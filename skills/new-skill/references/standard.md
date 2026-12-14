@@ -1,6 +1,6 @@
 # The skill repository standard
 
-One skill, one public GitHub repository, which is at once a Claude Code plugin, its own marketplace, and the source of the zip that claude.ai imports. Files marked **managed** are written by `scaffold.py` and refreshed by `update`: never edit them in a skill repository, change them in `new-skill`'s `assets/` instead and run `update` everywhere.
+One skill, one public GitHub repository, which is at once a Claude Code plugin, its own marketplace, a source for skills.sh (every other agent), and the source of the zip that claude.ai imports. How to write the skill itself is in [`writing.md`](writing.md). Files marked **managed** are written by `scaffold.py` and refreshed by `update`: never edit them in a skill repository, change them in `new-skill`'s `assets/` instead and run `update` everywhere.
 
 ## Layout
 
@@ -56,7 +56,7 @@ The same one-sentence description goes in `plugin.json`, the marketplace entry, 
 1. **check**: `check.py` (with `--base` on a pull request), `claude plugin validate --strict .` from the published Claude Code package, then every `tests/*.test.sh` and `tests/*.test.py`.
 2. **release**, on `main` only and once check has passed: as above.
 
-`check.py` refuses: invalid or incomplete manifests; a marketplace whose name is not the repository's or whose entry carries a version; a skill folder whose `SKILL.md` frontmatter is not strict YAML, whose `name` is not the folder's, whose description is missing, over 1024 characters or holds angle brackets; no `skills/NAME/` for the plugin; a CHANGELOG whose first entry is not the current version; a README without its managed blocks or the right install commands; a `TODO` left by the scaffold; and, on a pull request, a change to `skills/` without a higher version. It warns about a `SKILL.md` over 500 lines.
+`check.py` refuses: invalid or incomplete manifests; a frontmatter key given twice; a user-invoked skill (`disable-model-invocation: true`) whose description is not one line of 200 characters at most; a marketplace whose name is not the repository's or whose entry carries a version; a skill folder whose `SKILL.md` frontmatter is not strict YAML, whose `name` is not the folder's, whose description is missing, over 1024 characters or holds angle brackets; no `skills/NAME/` for the plugin; a CHANGELOG whose first entry is not the current version; a README without its managed blocks or the right install commands; a `TODO` left by the scaffold; and, on a pull request, a change to `skills/` without a higher version. It warns about a `SKILL.md` over 500 lines and a model-invoked description over 500 characters.
 
 ## README
 
@@ -65,7 +65,7 @@ Sections in this order; the blocks between `skill-kit` markers are managed, the 
 1. `# NAME`, then one or two sentences: what it does for whom.
 2. A usage block with real invocations, then a short explanation.
 3. *What it does* / *Ce que fait le skill*, and any section the skill needs (how it works, configuration, where data lives, tests).
-4. **Install block** (`<!-- skill-kit:install LANG -->`): *Installation* with three ways (Claude Code plugin, plain skill, Claude Desktop and claude.ai), then *Update*.
+4. **Install block** (`<!-- skill-kit:install LANG -->`): *Installation* with three ways (Claude Code plugin, skills.sh for other agents or a plain skill, Claude Desktop and claude.ai), then *Update*.
 5. *Compatibility*: a table, one row per capability, Claude Code against Claude Desktop and claude.ai.
 6. **Release block** (`<!-- skill-kit:release LANG -->`): how to publish a version.
 7. *License*.
@@ -74,10 +74,10 @@ Sections in this order; the blocks between `skill-kit` markers are managed, the 
 
 ## Install paths, as the README gives them
 
-All were run against Claude Code 2.1.346:
+Run on 2026-12-14, against Claude Code 2.1.346 and skills 1.11.0:
 
 - `claude plugin install NAME --marketplace OWNER/REPO` from a terminal: adds the marketplace if needed and installs, in one step.
 - `/plugin marketplace add OWNER/REPO` then `/plugin install NAME@REPO` in a session, one at a time: pasted together, the second line lands in the first one's field.
-- `claude plugin marketplace update REPO && claude plugin update NAME@REPO` to update; a restart applies it.
-- plain skill: the release zip unpacked into `~/.claude/skills/` (or a project's `.claude/skills/`), which works for a skill with scripts as well as for a single `SKILL.md`, and installs a released version rather than whatever is on `main`. Running it again updates.
+- `claude plugin marketplace update REPO && claude plugin update NAME@REPO` to update; a restart applies it. Third-party marketplaces do not update themselves by default.
+- `npx skills@latest add OWNER/REPO`: copies `skills/NAME/` (scripts included) for the agents chosen (`-a claude-code cursor codex opencode …`, `-g` for every project), and `npx skills@latest update NAME` updates it. It follows `main`, not the releases. Plugin and skills.sh are exclusive: with both, the skill is there twice.
 - claude.ai and Desktop: the release zip, imported from Customize, Skills. GitHub's *Download ZIP* does not work: it adds a folder above the skill.

@@ -25,6 +25,22 @@ for lang in fr en; do
   unzip -l "$d/dist/demo-thing.zip" | grep -q ' demo-thing/SKILL.md$' || fail "zip layout ($lang)"
 done
 
+# A user-invoked skill: one line of 200 characters at most.
+u="$tmp/user"
+python3 "$scaffold" create "$u" --name typed-only --owner someone --invocation user --description "$(printf 'x%.0s' {1..250})" >/dev/null
+grep -qx 'disable-model-invocation: true' "$u/skills/typed-only/SKILL.md" || fail "--invocation user"
+sed -i 's/^- TODO$/- Something./; s/^| TODO |/| Something |/; s/^TODO: .*/Do it./' "$u/README.md" "$u/skills/typed-only/SKILL.md"
+(cd "$u" && git init -q && git add -A)
+out=$(python3 "$u/.github/scripts/check.py" 2>&1 || true)
+grep -q 'user-invoked' <<<"$out" || fail "a long user-invoked description passed"
+sed -i 's/^description: .*/description: "Typed only."/' "$u/skills/typed-only/SKILL.md"
+python3 "$u/.github/scripts/check.py" >/dev/null || fail "a short user-invoked description failed"
+printf -- '---\nname: typed-only\nname: twice\ndescription: d\n---\n' > "$u/skills/typed-only/SKILL.md"
+if python3 -c 'import yaml' 2>/dev/null; then
+  out=$(python3 "$u/.github/scripts/check.py" 2>&1 || true)
+  grep -q 'duplicate key' <<<"$out" || fail "a duplicate key passed"
+fi
+
 # An old-style repository: version in the marketplace, no blocks, another workflow.
 o="$tmp/old"; mkdir -p "$o/.claude-plugin" "$o/skills/old/" "$o/.github/workflows"
 cat > "$o/.claude-plugin/plugin.json" <<'J'

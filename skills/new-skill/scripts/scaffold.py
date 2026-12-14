@@ -3,7 +3,7 @@
 
   scaffold.py create DIR --name NAME --owner OWNER [--repo REPO] [--author AUTHOR]
                          [--lang fr|en] [--description TEXT] [--category CATEGORY]
-                         [--keywords a,b,c]
+                         [--keywords a,b,c] [--invocation model|user]
   scaffold.py update DIR [--lang fr|en]
 
 create writes every file of a new repository into DIR (empty, or holding only .git).
@@ -70,6 +70,7 @@ def create(args):
         "DESCRIPTION": json_str(description),
         "SKILL_DESCRIPTION": json_str(description),
         "CATEGORY": args.category,
+        "INVOCATION": "disable-model-invocation: true\n" if args.invocation == "user" else "",
         "KEYWORDS": json.dumps(keywords, ensure_ascii=False),
         "YEAR": str(datetime.date.today().year),
         "DATE": datetime.date.today().isoformat(),
@@ -205,6 +206,8 @@ def main():
     c.add_argument("--description")
     c.add_argument("--category", default="productivity")
     c.add_argument("--keywords")
+    c.add_argument("--invocation", choices=("model", "user"), default="model",
+                   help="user: only a person typing /name starts the skill (references/writing.md)")
     u = sub.add_parser("update")
     u.add_argument("dir")
     u.add_argument("--lang", choices=("fr", "en"))

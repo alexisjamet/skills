@@ -21,15 +21,15 @@ Or from a Claude Code session, **one command at a time** (press Enter on the fir
 
 Then run `/reload-plugins`, or restart Claude Code. The skill is `/{{NAME}}:{{NAME}}`; plain `/{{NAME}}` works too unless another command already has that name.
 
-### Claude Code: plain skill
+### Other agents, or a plain skill in Claude Code: skills.sh
 
-Without a plugin, for the short `/{{NAME}}` command:
+For Cursor, Codex, OpenCode and the other agents that support skills, or for the short `/{{NAME}}` command in Claude Code without a plugin:
 
 ```bash
-D=~/.claude/skills   # or .claude/skills, at the root of a repository, for that project only
-mkdir -p "$D" && curl -fsSL -o /tmp/{{NAME}}.zip https://github.com/{{OWNER}}/{{REPO}}/releases/latest/download/{{NAME}}.zip \
-  && rm -rf "$D/{{NAME}}" && unzip -q /tmp/{{NAME}}.zip -d "$D" && rm /tmp/{{NAME}}.zip
+npx skills@latest add {{OWNER}}/{{REPO}}
 ```
+
+The installer asks which agents to install for; `-a claude-code` (or `cursor`, `codex`, `opencode`…) picks them up front, and `-g` installs for all your projects rather than the current folder. Pick one route, plugin or skills.sh: with both, the skill is installed twice.
 
 ### Claude Desktop and claude.ai
 
@@ -42,7 +42,7 @@ mkdir -p "$D" && curl -fsSL -o /tmp/{{NAME}}.zip https://github.com/{{OWNER}}/{{
 | Installed as | To get the latest version |
 | --- | --- |
 | plugin | `claude plugin marketplace update {{REPO}} && claude plugin update {{NAME}}@{{REPO}}`, then restart Claude Code |
-| plain skill | run the install command again |
+| skills.sh | `npx skills@latest update {{NAME}}` |
 | Claude Desktop, claude.ai | delete the skill, then upload the new `{{NAME}}.zip` |
 
 What changed in each version is in the [changelog](CHANGELOG.md).

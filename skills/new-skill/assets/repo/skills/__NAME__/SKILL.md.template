@@ -1,8 +1,8 @@
 ---
 name: {{NAME}}
 description: "{{SKILL_DESCRIPTION}}"
----
+{{INVOCATION}}---
 
 # {{TITLE}}
 
-TODO: what the skill does, step by step, written for Claude.
+TODO: the steps, each ending on its completion criterion (references/writing.md in new-skill).
