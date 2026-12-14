@@ -1,0 +1,13 @@
+{
+  "name": "{{REPO}}",
+  "owner": { "name": "{{AUTHOR}}", "url": "https://github.com/{{OWNER}}" },
+  "metadata": { "description": "{{DESCRIPTION}}" },
+  "plugins": [
+    {
+      "name": "{{NAME}}",
+      "source": "./",
+      "description": "{{DESCRIPTION}}",
+      "category": "{{CATEGORY}}"
+    }
+  ]
+}

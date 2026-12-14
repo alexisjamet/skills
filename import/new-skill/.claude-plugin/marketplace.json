@@ -1,0 +1,13 @@
+{
+  "name": "new-skill",
+  "owner": { "name": "Alexis Jamet", "url": "https://github.com/alexisjamet" },
+  "metadata": { "description": "Crée un skill Claude dans son propre dépôt GitHub, installable et publié comme tous les autres : plugin Claude Code, zip claude.ai, versions, changelog et GitHub Action de release ; aligne aussi un dépôt existant sur ce standard." },
+  "plugins": [
+    {
+      "name": "new-skill",
+      "source": "./",
+      "description": "Crée un skill Claude dans son propre dépôt GitHub, installable et publié comme tous les autres : plugin Claude Code, zip claude.ai, versions, changelog et GitHub Action de release ; aligne aussi un dépôt existant sur ce standard.",
+      "category": "development"
+    }
+  ]
+}

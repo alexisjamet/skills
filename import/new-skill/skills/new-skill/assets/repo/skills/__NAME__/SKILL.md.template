@@ -1,0 +1,8 @@
+---
+name: {{NAME}}
+description: "{{SKILL_DESCRIPTION}}"
+{{INVOCATION}}---
+
+# {{TITLE}}
+
+TODO: the steps, each ending on its completion criterion (references/writing.md in new-skill).
