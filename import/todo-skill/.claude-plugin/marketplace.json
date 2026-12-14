@@ -1,0 +1,18 @@
+{
+  "name": "todo-skill",
+  "owner": {
+    "name": "alexisjamet",
+    "url": "https://github.com/alexisjamet"
+  },
+  "metadata": {
+    "description": "A to-do queue for Claude Code: add tasks while it works, across projects, with parallel agents."
+  },
+  "plugins": [
+    {
+      "name": "todo",
+      "source": "./",
+      "description": "Queue tasks for one or several projects without interrupting the current work, and run independent ones in parallel with background agents; work ends in open pull requests.",
+      "category": "productivity"
+    }
+  ]
+}
