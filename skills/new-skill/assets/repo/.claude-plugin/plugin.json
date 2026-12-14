@@ -1,10 +1,10 @@
 {
-  "name": "{{NAME}}",
+  "name": "{{PLUGIN}}",
   "version": "1.0.0",
   "description": "{{DESCRIPTION}}",
   "author": { "name": "{{AUTHOR}}", "url": "https://github.com/{{OWNER}}" },
   "homepage": "https://github.com/{{OWNER}}/{{REPO}}",
   "repository": "https://github.com/{{OWNER}}/{{REPO}}",
   "license": "MIT",
-  "keywords": {{KEYWORDS}}
+  "keywords": ["skills"]
 }

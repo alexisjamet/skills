@@ -1,10 +1,22 @@
 {
-  "name": "new-skill",
-  "version": "1.1.0",
-  "description": "Crée un skill Claude dans son propre dépôt GitHub, installable et publié comme tous les autres : plugin Claude Code, zip claude.ai, versions, changelog et GitHub Action de release ; aligne aussi un dépôt existant sur ce standard.",
-  "author": { "name": "Alexis Jamet", "url": "https://github.com/alexisjamet" },
-  "homepage": "https://github.com/alexisjamet/new-skill",
-  "repository": "https://github.com/alexisjamet/new-skill",
+  "name": "alexisjamet",
+  "version": "1.0.0",
+  "description": "Skills pour Claude Code, Claude Desktop et claude.ai : reprendre une session longue, mettre des tâches en file d'attente pendant que Claude travaille, créer et publier de nouveaux skills.",
+  "author": {
+    "name": "Alexis Jamet",
+    "url": "https://github.com/alexisjamet"
+  },
+  "homepage": "https://github.com/alexisjamet/skills",
+  "repository": "https://github.com/alexisjamet/skills",
   "license": "MIT",
-  "keywords": ["skill", "plugin", "scaffold", "release", "template"]
+  "keywords": [
+    "skills",
+    "session",
+    "recap",
+    "todo",
+    "queue",
+    "parallel-agents",
+    "skill-authoring",
+    "release"
+  ]
 }

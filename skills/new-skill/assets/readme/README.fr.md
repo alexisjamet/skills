@@ -1,24 +1,15 @@
-# {{NAME}}
+# {{TITLE}}
 
 {{DESCRIPTION}}
 
-```text
-/{{NAME}} …
-```
+<!-- skill-kit:skills fr -->
+<!-- /skill-kit:skills -->
 
-## Ce que fait le skill
+<!-- skill-kit:install fr -->
+<!-- /skill-kit:install -->
 
-- TODO
-
-{{INSTALL}}
-
-## Compatibilité
-
-| | Claude Code | Claude Desktop, claude.ai |
-| --- | --- | --- |
-| TODO | ✅ | ✅ |
-
-{{RELEASE}}
+<!-- skill-kit:release fr -->
+<!-- /skill-kit:release -->
 
 ## Licence
 

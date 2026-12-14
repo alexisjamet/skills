@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Checks, builds and describes a skill repository that follows the new-skill standard.
+"""Checks, builds and describes a skills repository that follows the new-skill standard.
 
-Managed by new-skill (https://github.com/alexisjamet/new-skill): do not edit by hand,
-run `/new-skill update` to refresh it.
+Managed by new-skill (skills/new-skill in https://github.com/alexisjamet/skills):
+do not edit by hand, run `/new-skill update` to refresh it.
 
   python3 .github/scripts/check.py                 check the repository
   python3 .github/scripts/check.py --base main     also check the version bump against a branch
@@ -89,76 +89,68 @@ def parse_frontmatter(block):
             value = m.group(2).strip()
             if len(value) >= 2 and value[0] == value[-1] and value[0] in "'\"":
                 value = value[1:-1]
-            data[m.group(1)] = value
+            data[m.group(1)] = {"true": True, "false": False}.get(value, value)
     return data
+
+
+def skill_names(root):
+    d = os.path.join(root, "skills")
+    return sorted(n for n in os.listdir(d) if os.path.isdir(os.path.join(d, n))) if os.path.isdir(d) else []
 
 
 def version_tuple(v):
     return tuple(int(x) for x in v.split("."))
 
 
-def check_placeholders(root, names):
-    """The scaffold's TODO lines must be written before anything is released."""
-    paths = ["README.md", ".claude-plugin/plugin.json", ".claude-plugin/marketplace.json"] + [f"skills/{n}/SKILL.md" for n in names]
-    for path in paths:
-        try:
-            text = read(root, path)
-        except FileNotFoundError:
-            continue
-        if PLACEHOLDER.search(text) or '"TODO' in text:
-            error(path, "still holds a TODO from the scaffold")
-
-
 def check_plugin(root):
     plugin = load_json(root, ".claude-plugin/plugin.json")
     if plugin is None:
         return None, None, None
-    name, version = plugin.get("name", ""), plugin.get("version", "")
-    if not KEBAB.match(name or ""):
-        error(".claude-plugin/plugin.json", f"name {name!r} is not kebab-case")
-    if not SEMVER.match(version or ""):
-        error(".claude-plugin/plugin.json", f"version {version!r} is not X.Y.Z")
+    path = ".claude-plugin/plugin.json"
+    if not KEBAB.match(plugin.get("name") or ""):
+        error(path, f"name {plugin.get('name')!r} is not kebab-case")
+    if not SEMVER.match(plugin.get("version") or ""):
+        error(path, f"version {plugin.get('version')!r} is not X.Y.Z")
     for key in ("description", "license", "homepage", "repository"):
         if not plugin.get(key):
-            error(".claude-plugin/plugin.json", f"{key} is missing")
+            error(path, f"{key} is missing")
     if not (plugin.get("author") or {}).get("name"):
-        error(".claude-plugin/plugin.json", "author.name is missing")
+        error(path, "author.name is missing")
+    if "skills" in plugin:
+        error(path, "remove skills: every folder of skills/ is part of the plugin")
     m = REPO_URL.match(plugin.get("repository") or "")
     if not m:
-        error(".claude-plugin/plugin.json", "repository must be https://github.com/OWNER/REPO")
+        error(path, "repository must be https://github.com/OWNER/REPO")
         return plugin, None, None
     return plugin, m.group(1), m.group(2)
 
 
-def check_marketplace(root, plugin, repo):
+def check_marketplace(root, plugin):
     market = load_json(root, ".claude-plugin/marketplace.json")
     if market is None or plugin is None:
-        return
+        return None
     path = ".claude-plugin/marketplace.json"
-    if repo and market.get("name") != repo:
-        error(path, f"name must be the repository name, {repo!r} (it is the @marketplace part of the install command)")
+    if not KEBAB.match(market.get("name") or ""):
+        error(path, "name must be kebab-case: it is the @marketplace part of the install command")
     if not (market.get("owner") or {}).get("name"):
         error(path, "owner.name is missing")
-    entries = [p for p in market.get("plugins", []) if p.get("name") == plugin.get("name")]
-    if not entries:
+    entry = next((p for p in market.get("plugins", []) if p.get("name") == plugin.get("name")), None)
+    if entry is None:
         error(path, f"no entry in plugins[] for {plugin.get('name')!r}")
-        return
-    entry = entries[0]
+        return market.get("name")
     if entry.get("source") != "./":
         error(path, 'the plugin entry must have "source": "./"')
     if "version" in entry:
         error(path, "remove the plugin entry's version: plugin.json alone holds it, and a second copy drifts")
     if not entry.get("description"):
         warn(path, "the plugin entry has no description")
+    return market.get("name")
 
 
-def check_skills(root, plugin_name):
-    skills_dir = os.path.join(root, "skills")
-    names = sorted(d for d in os.listdir(skills_dir) if os.path.isdir(os.path.join(skills_dir, d))) if os.path.isdir(skills_dir) else []
+def check_skills(root):
+    names = skill_names(root)
     if not names:
         error("skills/", "no skill folder")
-    if plugin_name and plugin_name not in names:
-        error("skills/", f"skills/{plugin_name}/ is missing: the main skill has the plugin's name")
     for name in names:
         path = f"skills/{name}/SKILL.md"
         try:
@@ -203,8 +195,31 @@ def check_skills(root, plugin_name):
             error(path, "allowed-tools must be one space-separated string")
         lines = text.count("\n")
         if lines > 500:
-            warn(path, f"{lines} lines: move details to files the skill reads when needed (500 lines at most is advised)")
+            warn(path, f"{lines} lines: move what only some cases need to references/ (500 lines at most is advised)")
     return names
+
+
+def check_docs(root, names):
+    for name in names:
+        if not os.path.isfile(os.path.join(root, "docs", f"{name}.md")):
+            error(f"docs/{name}.md", "missing: every skill has its page for people (run /new-skill update)")
+    docs = os.path.join(root, "docs")
+    for f in sorted(os.listdir(docs)) if os.path.isdir(docs) else []:
+        if f.endswith(".md") and f[:-3] not in names and os.path.isfile(os.path.join(docs, f)):
+            warn(f"docs/{f}", "no skill of that name in skills/")
+
+
+def check_placeholders(root, names):
+    """The scaffold's TODO lines must be written before anything is released."""
+    paths = ["README.md", ".claude-plugin/plugin.json", ".claude-plugin/marketplace.json"]
+    paths += [f"skills/{n}/SKILL.md" for n in names] + [f"docs/{n}.md" for n in names]
+    for path in paths:
+        try:
+            text = read(root, path)
+        except FileNotFoundError:
+            continue
+        if PLACEHOLDER.search(text) or '"TODO' in text:
+            error(path, "still holds a TODO from the scaffold")
 
 
 def check_changelog(root, version):
@@ -223,19 +238,23 @@ def check_changelog(root, version):
         error("CHANGELOG.md", f"the {version} entry is empty")
 
 
-def check_readme(root, name, owner, repo):
+def check_readme(root, plugin, market, owner, repo, names):
     try:
         text = read(root, "README.md")
     except FileNotFoundError:
         error("README.md", "missing")
         return
-    for block in ("install", "release"):
+    for block in ("skills", "install", "release"):
         if not re.search(rf"<!-- skill-kit:{block} \w+ -->.*?<!-- /skill-kit:{block} -->", text, re.S):
             error("README.md", f"the managed {block} block is missing: run /new-skill update")
-    if name and owner and repo:
-        for needle in (f"--marketplace {owner}/{repo}", f"{name}@{repo}", f"npx skills@latest add {owner}/{repo}", f"github.com/{owner}/{repo}/releases/latest/download/{name}.zip"):
-            if needle not in text:
-                error("README.md", f"does not contain {needle!r}: run /new-skill update")
+    if not (plugin and market and owner and repo):
+        return
+    needles = [f"claude plugin install {plugin} --marketplace {owner}/{repo}", f"{plugin}@{market}", f"npx skills@latest add {owner}/{repo}"]
+    for name in names:
+        needles += [f"(docs/{name}.md)", f"github.com/{owner}/{repo}/releases/latest/download/{name}.zip"]
+    for needle in needles:
+        if needle not in text:
+            error("README.md", f"does not contain {needle!r}: run /new-skill update")
 
 
 def check_other_yaml(root):
@@ -274,7 +293,7 @@ def check_bump(root, base, version):
         return
     if version and SEMVER.match(version) and SEMVER.match(old_version) and version_tuple(version) <= version_tuple(old_version):
         files = ", ".join(changed.stdout.split()[:5])
-        error(".claude-plugin/plugin.json", f"the skill changed ({files}) but the version is still {version}, not above {old_version} on {base}: "
+        error(".claude-plugin/plugin.json", f"skills/ changed ({files}) but the version is still {version}, not above {old_version} on {base}: "
               "plugin users only receive a change when the version goes up. Bump it and add a CHANGELOG entry.")
 
 
@@ -300,7 +319,7 @@ def build(root, dest, names):
             members = [os.path.relpath(os.path.join(d, f), root) for d, _, fs in os.walk(os.path.join(root, prefix)) for f in fs]
         else:
             members = [f for f in files if f.startswith(prefix)]
-        members = sorted(m for m in members if not os.path.basename(m) in (".DS_Store",) and "__pycache__" not in m)
+        members = sorted(m for m in members if os.path.basename(m) != ".DS_Store" and "__pycache__" not in m)
         with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
             for m in members:
                 full = os.path.join(root, m)
@@ -310,6 +329,18 @@ def build(root, dest, names):
                 with open(full, "rb") as f:
                     z.writestr(info, f.read())
         print(f"{out}: {len(members)} files, {name}/ at the top level")
+
+
+def report(label=None):
+    for path, message in warnings:
+        print(f"::warning file={path}::{message}" if CI else f"warning  {path}: {message}")
+    for path, message in errors:
+        print(f"::error file={path}::{message}" if CI else f"error    {path}: {message}")
+    if errors:
+        print(f"{len(errors)} error(s)")
+        return 1
+    print(f"ok: {label}" if label else "ok")
+    return 0
 
 
 def main():
@@ -324,41 +355,28 @@ def main():
     if args.notes:
         sys.stdout.write(changelog_notes(read(root, "CHANGELOG.md"), args.notes))
         return 0
-
     if args.build:
         # Only the skills matter for the zips, which may be built from an old tag.
-        names = check_skills(root, None)
+        names = check_skills(root)
         if errors:
             return report()
         build(root, args.build, names)
         return 0
 
     plugin, owner, repo = check_plugin(root)
-    name = (plugin or {}).get("name")
-    version = (plugin or {}).get("version")
-    check_marketplace(root, plugin, repo)
-    names = check_skills(root, name)
+    market = check_marketplace(root, plugin)
+    names = check_skills(root)
+    check_docs(root, names)
     check_placeholders(root, names)
+    version = (plugin or {}).get("version")
     check_changelog(root, version)
-    check_readme(root, name, owner, repo)
+    check_readme(root, (plugin or {}).get("name"), market, owner, repo, names)
     check_other_yaml(root)
     if args.base:
         check_bump(root, args.base, version)
     if yaml is None:
         warn("check.py", "PyYAML is not installed: frontmatter was not parsed strictly (pip install pyyaml)")
-    return report(name, version)
-
-
-def report(name=None, version=None):
-    for path, message in warnings:
-        print(f"::warning file={path}::{message}" if CI else f"warning  {path}: {message}")
-    for path, message in errors:
-        print(f"::error file={path}::{message}" if CI else f"error    {path}: {message}")
-    if errors:
-        print(f"{len(errors)} error(s)")
-        return 1
-    print(f"ok: {name} {version}" if name else "ok")
-    return 0
+    return report(f"{(plugin or {}).get('name')} {version}, {len(names)} skills: {', '.join(names)}")
 
 
 if __name__ == "__main__":

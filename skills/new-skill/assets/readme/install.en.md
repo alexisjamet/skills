@@ -3,10 +3,10 @@
 
 ### Claude Code: plugin (recommended)
 
-In a terminal:
+Every skill at once. In a terminal:
 
 ```bash
-claude plugin install {{NAME}} --marketplace {{OWNER}}/{{REPO}}
+claude plugin install {{PLUGIN}} --marketplace {{OWNER}}/{{REPO}}
 ```
 
 Or from a Claude Code session, **one command at a time** (press Enter on the first before you paste the second, or both land in the same field):
@@ -16,34 +16,37 @@ Or from a Claude Code session, **one command at a time** (press Enter on the fir
 ```
 
 ```text
-/plugin install {{NAME}}@{{REPO}}
+/plugin install {{PLUGIN}}@{{MARKET}}
 ```
 
-Then run `/reload-plugins`, or restart Claude Code. The skill is `/{{NAME}}:{{NAME}}`; plain `/{{NAME}}` works too unless another command already has that name.
+Then run `/reload-plugins`, or restart Claude Code. Each skill is `/{{PLUGIN}}:<skill>`; plain `/<skill>` works too unless another command already has that name.
 
-### Other agents, or a plain skill in Claude Code: skills.sh
+### Other agents, or some skills only: skills.sh
 
-For Cursor, Codex, OpenCode and the other agents that support skills, or for the short `/{{NAME}}` command in Claude Code without a plugin:
+For Cursor, Codex, OpenCode and the other agents that support skills, or to install only some skills in Claude Code:
 
 ```bash
-npx skills@latest add {{OWNER}}/{{REPO}}
+npx skills@latest add {{OWNER}}/{{REPO}}                    # pick the skills and the agents
+npx skills@latest add {{OWNER}}/{{REPO}} --skill {{EXAMPLE}}     # one skill
 ```
 
-The installer asks which agents to install for; `-a claude-code` (or `cursor`, `codex`, `opencode`…) picks them up front, and `-g` installs for all your projects rather than the current folder. Pick one route, plugin or skills.sh: with both, the skill is installed twice.
+`-a claude-code` (or `cursor`, `codex`, `opencode`…) picks the agents up front, and `-g` installs for all your projects rather than the current folder. Pick one route, plugin or skills.sh: with both, every skill is installed twice.
 
 ### Claude Desktop and claude.ai
 
-1. Download **[{{NAME}}.zip](https://github.com/{{OWNER}}/{{REPO}}/releases/latest/download/{{NAME}}.zip)**, attached to every [release](https://github.com/{{OWNER}}/{{REPO}}/releases/latest). Do not use GitHub's "Download ZIP" button: its archive puts a folder above the skill and is not recognised.
+1. Download the skill's zip, attached to every [release](https://github.com/{{OWNER}}/{{REPO}}/releases/latest):
+{{ZIPS}}
+   Do not use GitHub's "Download ZIP" button: its archive holds the whole repository and is not recognised as a skill.
 2. Check that code execution is turned on (Settings, Capabilities): skills need it. On a Team or Enterprise plan, an admin turns it on for the organisation.
-3. In Customize, Skills, choose Add, then Upload, and pick `{{NAME}}.zip`.
+3. In Customize, Skills, choose Add, then Upload, and pick the zip. One zip per skill.
 
 ## Update
 
 | Installed as | To get the latest version |
 | --- | --- |
-| plugin | `claude plugin marketplace update {{REPO}} && claude plugin update {{NAME}}@{{REPO}}`, then restart Claude Code |
-| skills.sh | `npx skills@latest update {{NAME}}` |
-| Claude Desktop, claude.ai | delete the skill, then upload the new `{{NAME}}.zip` |
+| plugin | `claude plugin marketplace update {{MARKET}} && claude plugin update {{PLUGIN}}@{{MARKET}}`, then restart Claude Code |
+| skills.sh | `npx skills@latest update`, and `npx skills@latest add {{OWNER}}/{{REPO}}` again for skills added since |
+| Claude Desktop, claude.ai | delete the skill, then upload its new zip |
 
 What changed in each version is in the [changelog](CHANGELOG.md).
 <!-- /skill-kit:install -->

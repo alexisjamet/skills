@@ -1,6 +1,6 @@
 # Evals
 
-Behaviour cases for [`claude plugin eval`](https://code.claude.com/docs/en/plugin-evals). Eval runs have no Artifact tool, so they exercise the skill with its local-file queue (`.git/todo.md` of a small repository that each case's `fixture.sh` creates).
+Behaviour cases of the `todo` skill for [`claude plugin eval`](https://code.claude.com/docs/en/plugin-evals). Eval runs have no Artifact tool, so they exercise the `todo` skill with its local-file queue (`.git/todo.md` of a small repository that each case's `fixture.sh` creates).
 
 ```bash
 claude plugin eval . --scaffold --allow-tools Bash

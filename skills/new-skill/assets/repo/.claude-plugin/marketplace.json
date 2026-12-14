@@ -1,13 +1,13 @@
 {
-  "name": "{{REPO}}",
+  "name": "{{MARKET}}",
   "owner": { "name": "{{AUTHOR}}", "url": "https://github.com/{{OWNER}}" },
   "metadata": { "description": "{{DESCRIPTION}}" },
   "plugins": [
     {
-      "name": "{{NAME}}",
+      "name": "{{PLUGIN}}",
       "source": "./",
       "description": "{{DESCRIPTION}}",
-      "category": "{{CATEGORY}}"
+      "category": "productivity"
     }
   ]
 }

@@ -1,11 +1,11 @@
-# Managed by new-skill (https://github.com/alexisjamet/new-skill): do not edit by hand,
-# run `/new-skill update` to refresh it.
+# Managed by new-skill (skills/new-skill in https://github.com/alexisjamet/skills):
+# do not edit by hand, run `/new-skill update` to refresh it.
 #
 # On every pull request: checks the repository (manifests, frontmatter, CHANGELOG,
 # README, version bump), validates it with Claude Code and runs tests/*.test.{sh,py}.
 # On main: once the checks pass, publishes the GitHub release vX.Y.Z of the version in
-# .claude-plugin/plugin.json, with its CHANGELOG notes and one <skill>.zip per skill
-# for claude.ai. A release that exists already only gets its missing zips.
+# .claude-plugin/plugin.json, with its CHANGELOG notes and one <skill>.zip per folder
+# of skills/, for claude.ai. A release that exists already only gets its missing zips.
 name: Release
 
 on:

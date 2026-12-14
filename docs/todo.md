@@ -1,6 +1,6 @@
-# todo-skill
+# todo
 
-A [Claude Code](https://code.claude.com) skill that lets you **queue tasks while Claude is working**, for one or several projects at once, without interrupting what is under way — and that **starts independent tasks in parallel** with background agents.
+A skill that lets you **queue tasks while Claude is working**, for one or several projects at once, without interrupting what is under way — and that **starts independent tasks in parallel** with background agents.
 
 Queue tasks (the part before the colon picks the project; options like model and effort go at the end, or in brackets):
 
@@ -65,7 +65,7 @@ Claude shows each task as one line, with its id, the time it was added (UTC, to 
 | `[?]` | blocked on a question for you |
 | `[x]` | done, PR open for you, with its URL on the line (kept 7 days) |
 
-See [`examples/todo.md`](examples/todo.md) for a queue in practice and [`skills/todo/SKILL.md`](skills/todo/SKILL.md) for the full behaviour.
+See [`examples/todo.md`](examples/todo.md) for a queue in practice and [`skills/todo/SKILL.md`](../skills/todo/SKILL.md) for the full behaviour.
 
 ## Where the queue lives
 
@@ -75,59 +75,9 @@ See [`examples/todo.md`](examples/todo.md) for a queue in practice and [`skills/
 - The first `/todo` asks you once to approve publishing the page.
 - To let Claude update the queue without asking each time, add `ArtifactData` to `permissions.allow` in your [settings](https://code.claude.com/docs/en/settings).
 
-**A local file** is the fallback when artifacts are not available (API key, Bedrock or Vertex, headless runs, artifacts turned off). The queue is then `todo.md` inside each repository's `.git` directory: never committed, shared by the clone's worktrees, private to the machine, and not visible from your other machines or from cloud sessions. [`skills/todo/scripts/todo.sh`](skills/todo/scripts/todo.sh) reads and writes it; it needs `git` and `bash`, nothing else.
+**A local file** is the fallback when artifacts are not available (API key, Bedrock or Vertex, headless runs, artifacts turned off). The queue is then `todo.md` inside each repository's `.git` directory: never committed, shared by the clone's worktrees, private to the machine, and not visible from your other machines or from cloud sessions. [`skills/todo/scripts/todo.sh`](../skills/todo/scripts/todo.sh) reads and writes it; it needs `git` and `bash`, nothing else.
 
 Earlier versions kept the list on a `todo` branch of each repository. The skill imports what is still open there the first time it meets one, and tells you the branch can be deleted.
-
-<!-- skill-kit:install en -->
-## Install
-
-### Claude Code: plugin (recommended)
-
-In a terminal:
-
-```bash
-claude plugin install todo --marketplace alexisjamet/todo-skill
-```
-
-Or from a Claude Code session, **one command at a time** (press Enter on the first before you paste the second, or both land in the same field):
-
-```text
-/plugin marketplace add alexisjamet/todo-skill
-```
-
-```text
-/plugin install todo@todo-skill
-```
-
-Then run `/reload-plugins`, or restart Claude Code. The skill is `/todo:todo`; plain `/todo` works too unless another command already has that name.
-
-### Other agents, or a plain skill in Claude Code: skills.sh
-
-For Cursor, Codex, OpenCode and the other agents that support skills, or for the short `/todo` command in Claude Code without a plugin:
-
-```bash
-npx skills@latest add alexisjamet/todo-skill
-```
-
-The installer asks which agents to install for; `-a claude-code` (or `cursor`, `codex`, `opencode`…) picks them up front, and `-g` installs for all your projects rather than the current folder. Pick one route, plugin or skills.sh: with both, the skill is installed twice.
-
-### Claude Desktop and claude.ai
-
-1. Download **[todo.zip](https://github.com/alexisjamet/todo-skill/releases/latest/download/todo.zip)**, attached to every [release](https://github.com/alexisjamet/todo-skill/releases/latest). Do not use GitHub's "Download ZIP" button: its archive puts a folder above the skill and is not recognised.
-2. Check that code execution is turned on (Settings, Capabilities): skills need it. On a Team or Enterprise plan, an admin turns it on for the organisation.
-3. In Customize, Skills, choose Add, then Upload, and pick `todo.zip`.
-
-## Update
-
-| Installed as | To get the latest version |
-| --- | --- |
-| plugin | `claude plugin marketplace update todo-skill && claude plugin update todo@todo-skill`, then restart Claude Code |
-| skills.sh | `npx skills@latest update todo` |
-| Claude Desktop, claude.ai | delete the skill, then upload the new `todo.zip` |
-
-What changed in each version is in the [changelog](CHANGELOG.md).
-<!-- /skill-kit:install -->
 
 ## Tailoring it to a project
 
@@ -144,19 +94,6 @@ The skill reads each project's instructions rather than hard-coding anything. In
 bash tests/todo-sh.test.sh
 ```
 
-checks the helper script against a throwaway repository (concurrent writers included). [`evals/`](evals/README.md) holds behaviour cases for `claude plugin eval`. The release workflow runs the tests on every pull request, with the repository checks.
+checks the helper script against a throwaway repository (concurrent writers included). [`evals/`](../evals/README.md) holds behaviour cases for `claude plugin eval`. The release workflow runs the tests on every pull request, with the repository checks.
 
-<!-- skill-kit:release en -->
-## Releasing
-
-1. Change the skill in [`skills/todo/`](skills/todo/).
-2. Raise `version` in [`.claude-plugin/plugin.json`](.claude-plugin/plugin.json): a fix `X.Y.Z+1`, an addition `X.Y+1.0`, a breaking change `X+1.0.0`. This number alone makes plugin users receive the update; `marketplace.json` carries none.
-3. Add an entry `## X.Y.Z — YYYY-MM-DD` at the top of [`CHANGELOG.md`](CHANGELOG.md).
-4. Merge into `main`. The [Release](.github/workflows/release.yml) workflow checks the repository, creates the tag `vX.Y.Z` and the GitHub release with the changelog notes, and attaches `todo.zip`.
-
-On a pull request, the same workflow refuses a change to `skills/` without a new version. To check locally: `python3 .github/scripts/check.py --base main`, and `python3 .github/scripts/check.py --build dist` to build the zip.
-<!-- /skill-kit:release -->
-
-## License
-
-[MIT](LICENSE)
+Install: see the [README](../README.md#installation). Versions before the skills were gathered in one repository: [history](history/todo.md).
