@@ -2,6 +2,15 @@
 
 Releases are tagged `vX.Y.Z`, and the same number is the `version` in `.claude-plugin/plugin.json`: plugin users receive a release when it changes. A workflow tags and publishes the GitHub release once the new version reaches `main`. Versions follow [semantic versioning](https://semver.org): a major version changes where the queue lives or how it is written, a minor one adds behaviour, a patch fixes.
 
+## 2.1.2 — 2026-12-14
+
+### Changed
+
+- A shorter description (330 characters instead of 590), with one trigger per case: `/todo` with tasks, a project or nothing, or a request to queue a task for later. It is loaded in every conversation.
+- Each part of the skill ends on a completion criterion, and the instructions state what to do rather than what to avoid; the guardrails on merging, pushing to the default branch and deploying are unchanged.
+- The local-file queue and the brief for a parallel agent move to `references/local-queue.md` and `references/agent-brief.md`, read only when the session has no artifacts or starts an agent.
+- The README offers skills.sh (`npx skills@latest add alexisjamet/todo-skill`) for other agents and the plain skill, and the release workflow checks every pull request.
+
 ## 2.1.1 — 2026-12-14
 
 ### Changed

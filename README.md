@@ -102,15 +102,15 @@ Or from a Claude Code session, **one command at a time** (press Enter on the fir
 
 Then run `/reload-plugins`, or restart Claude Code. The skill is `/todo:todo`; plain `/todo` works too unless another command already has that name.
 
-### Claude Code: plain skill
+### Other agents, or a plain skill in Claude Code: skills.sh
 
-Without a plugin, for the short `/todo` command:
+For Cursor, Codex, OpenCode and the other agents that support skills, or for the short `/todo` command in Claude Code without a plugin:
 
 ```bash
-D=~/.claude/skills   # or .claude/skills, at the root of a repository, for that project only
-mkdir -p "$D" && curl -fsSL -o /tmp/todo.zip https://github.com/alexisjamet/todo-skill/releases/latest/download/todo.zip \
-  && rm -rf "$D/todo" && unzip -q /tmp/todo.zip -d "$D" && rm /tmp/todo.zip
+npx skills@latest add alexisjamet/todo-skill
 ```
+
+The installer asks which agents to install for; `-a claude-code` (or `cursor`, `codex`, `opencode`…) picks them up front, and `-g` installs for all your projects rather than the current folder. Pick one route, plugin or skills.sh: with both, the skill is installed twice.
 
 ### Claude Desktop and claude.ai
 
@@ -123,7 +123,7 @@ mkdir -p "$D" && curl -fsSL -o /tmp/todo.zip https://github.com/alexisjamet/todo
 | Installed as | To get the latest version |
 | --- | --- |
 | plugin | `claude plugin marketplace update todo-skill && claude plugin update todo@todo-skill`, then restart Claude Code |
-| plain skill | run the install command again |
+| skills.sh | `npx skills@latest update todo` |
 | Claude Desktop, claude.ai | delete the skill, then upload the new `todo.zip` |
 
 What changed in each version is in the [changelog](CHANGELOG.md).
