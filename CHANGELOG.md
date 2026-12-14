@@ -18,4 +18,4 @@ Les skills sont regroupés dans un seul dépôt et un seul plugin, `alexisjamet`
 
 ### Corrigé
 
-- **todo** : sous charge, une écriture concurrente dans la file locale (`todo.sh`) pouvait abandonner avec « cannot write » et perdre la tâche, quand le verrou se libérait juste au moment où elle le testait. Elle réessaie désormais. Le test de concurrence, lancé pour la première fois en CI, l'a révélé.
+- **todo** : sous charge, une écriture concurrente dans la file locale (`todo.sh`) pouvait abandonner avec « cannot write » et perdre la tâche, quand le verrou se libérait juste au moment où elle le testait. Elle réessaie désormais. Et sur certains Linux, deux sessions pouvaient prendre le verrou en même temps et réclamer la même tâche : `todo.sh` sérialise maintenant ses écritures avec `flock` quand il existe, le verrou par dossier restant la solution portable (macOS). Le test de concurrence, lancé pour la première fois en CI, a révélé les deux.

@@ -13,7 +13,7 @@ export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER
 fails=0
 ok() { echo "ok   $1"; }
 ko() { echo "FAIL $1"; fails=$((fails + 1)); }
-check() { if eval "$2"; then ok "$1"; else ko "$1"; fi; }
+check() { if eval "$2"; then ok "$1"; else ko "$1"; return 1; fi; }
 todo() { bash "$T" "$@"; }
 list() { todo -C "$1" read 2>/dev/null; }
 id_of() { list "$1" | sed -n "s/^- \[.\] \`\([a-z0-9]*\)\` $2.*/\1/p"; }
@@ -89,10 +89,11 @@ for i in 1 2 3 4 5; do todo -C a add "par A$i" >/dev/null 2>&1 & todo -C wt add 
 check "ten concurrent writers: no line lost" '[ "$(list a | grep -c " par [AB][1-5] ")" = 10 ]'
 check "ids are unique" '[ -z "$(list a | grep -o "^- \[.\] \`[a-z0-9]*\`" | cut -c7- | sort | uniq -d)" ]'
 race=$(id_of a "par A1")
-(TODO_SESSION=s1s1s1s1 todo -C a claim "$race" >/dev/null 2>&1; echo $? >r1) &
-(TODO_SESSION=s2s2s2s2 todo -C wt claim "$race" >/dev/null 2>&1; echo $? >r2) &
+(TODO_SESSION=s1s1s1s1 todo -C a claim "$race" >/dev/null 2>e1; echo $? >r1) &
+(TODO_SESSION=s2s2s2s2 todo -C wt claim "$race" >/dev/null 2>e2; echo $? >r2) &
 wait
-check "two sessions claim one line: one wins, one gets exit 3" '[ "$(sort r1 r2 | tr -d "\n")" = "03" ]'
+check "two sessions claim one line: one wins, one gets exit 3" '[ "$(sort r1 r2 | tr -d "\n")" = "03" ]' \
+  || echo "     id '$race', exits $(cat r1) and $(cat r2): $(cat e1 e2 | tr '\n' ' ')"
 
 mkdir a/.git/todo.md.lock && touch -t 202001010000 a/.git/todo.md.lock
 todo -C a add "after a stale lock" >/dev/null 2>&1

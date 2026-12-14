@@ -99,6 +99,12 @@ lock() {
   local i=0 dir
   dir=$(dirname "$LIST")
   mkdir -p "$dir" 2>/dev/null && [ -w "$dir" ] || die 2 "cannot write in $dir"
+  # Where flock exists, it serialises this machine's writers first: on some kernels a
+  # mkdir race can have two winners. The lock directory stays the portable lock (macOS),
+  # shared with writers that have no flock. Closing fd 8 at exit releases the flock.
+  if command -v flock >/dev/null 2>&1; then
+    { exec 8<"$dir" && flock -w 30 8; } 2>/dev/null || die 2 "the list stays locked: $dir"
+  fi
   while ! mkdir "$LIST.lock" 2>/dev/null; do
     i=$((i + 1))
     [ "$i" -lt 300 ] || die 2 "the list stays locked: $LIST.lock"
