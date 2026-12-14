@@ -79,38 +79,55 @@ See [`examples/todo.md`](examples/todo.md) for a queue in practice and [`skills/
 
 Earlier versions kept the list on a `todo` branch of each repository. The skill imports what is still open there the first time it meets one, and tells you the branch can be deleted.
 
+<!-- skill-kit:install en -->
 ## Install
 
-**As a plugin**:
+### Claude Code: plugin (recommended)
 
-```
-/plugin marketplace add alexisjamet/todo-skill
-/plugin install todo@todo-skill
-```
-
-Or in one step, from a terminal:
+In a terminal:
 
 ```bash
 claude plugin install todo --marketplace alexisjamet/todo-skill
 ```
 
-Run `/reload-plugins` (or restart Claude Code) if the skill does not show up straight away. The skill is then `/todo:todo`, and plain `/todo` works too unless another command already has that name. You receive a new release when the `version` in `.claude-plugin/plugin.json` changes; releases are tagged and listed in the [changelog](CHANGELOG.md).
+Or from a Claude Code session, **one command at a time** (press Enter on the first before you paste the second, or both land in the same field):
 
-**As a plain skill**, for all your projects:
-
-```bash
-git clone https://github.com/alexisjamet/todo-skill /tmp/todo-skill
+```text
+/plugin marketplace add alexisjamet/todo-skill
 ```
 
-```bash
-mkdir -p ~/.claude/skills && cp -r /tmp/todo-skill/skills/todo ~/.claude/skills/
+```text
+/plugin install todo@todo-skill
 ```
 
-or, from that same clone, for one repository (shared with everyone who works on it, cloud sessions included — each person still gets their own queue):
+Then run `/reload-plugins`, or restart Claude Code. The skill is `/todo:todo`; plain `/todo` works too unless another command already has that name.
+
+### Claude Code: plain skill
+
+Without a plugin, for the short `/todo` command:
 
 ```bash
-mkdir -p .claude/skills && cp -r /tmp/todo-skill/skills/todo .claude/skills/
+D=~/.claude/skills   # or .claude/skills, at the root of a repository, for that project only
+mkdir -p "$D" && curl -fsSL -o /tmp/todo.zip https://github.com/alexisjamet/todo-skill/releases/latest/download/todo.zip \
+  && rm -rf "$D/todo" && unzip -q /tmp/todo.zip -d "$D" && rm /tmp/todo.zip
 ```
+
+### Claude Desktop and claude.ai
+
+1. Download **[todo.zip](https://github.com/alexisjamet/todo-skill/releases/latest/download/todo.zip)**, attached to every [release](https://github.com/alexisjamet/todo-skill/releases/latest). Do not use GitHub's "Download ZIP" button: its archive puts a folder above the skill and is not recognised.
+2. Check that code execution is turned on (Settings, Capabilities): skills need it. On a Team or Enterprise plan, an admin turns it on for the organisation.
+3. In Customize, Skills, choose Add, then Upload, and pick `todo.zip`.
+
+## Update
+
+| Installed as | To get the latest version |
+| --- | --- |
+| plugin | `claude plugin marketplace update todo-skill && claude plugin update todo@todo-skill`, then restart Claude Code |
+| plain skill | run the install command again |
+| Claude Desktop, claude.ai | delete the skill, then upload the new `todo.zip` |
+
+What changed in each version is in the [changelog](CHANGELOG.md).
+<!-- /skill-kit:install -->
 
 ## Tailoring it to a project
 
@@ -127,13 +144,18 @@ The skill reads each project's instructions rather than hard-coding anything. In
 bash tests/todo-sh.test.sh
 ```
 
-checks the helper script against a throwaway repository (concurrent writers included), and
+checks the helper script against a throwaway repository (concurrent writers included). [`evals/`](evals/README.md) holds behaviour cases for `claude plugin eval`. The release workflow runs the tests on every pull request, with the repository checks.
 
-```bash
-python3 tests/frontmatter.test.py
-```
+<!-- skill-kit:release en -->
+## Releasing
 
-checks that every frontmatter parses as strict YAML. [`evals/`](evals/README.md) holds behaviour cases for `claude plugin eval`.
+1. Change the skill in [`skills/todo/`](skills/todo/).
+2. Raise `version` in [`.claude-plugin/plugin.json`](.claude-plugin/plugin.json): a fix `X.Y.Z+1`, an addition `X.Y+1.0`, a breaking change `X+1.0.0`. This number alone makes plugin users receive the update; `marketplace.json` carries none.
+3. Add an entry `## X.Y.Z — YYYY-MM-DD` at the top of [`CHANGELOG.md`](CHANGELOG.md).
+4. Merge into `main`. The [Release](.github/workflows/release.yml) workflow checks the repository, creates the tag `vX.Y.Z` and the GitHub release with the changelog notes, and attaches `todo.zip`.
+
+On a pull request, the same workflow refuses a change to `skills/` without a new version. To check locally: `python3 .github/scripts/check.py --base main`, and `python3 .github/scripts/check.py --build dist` to build the zip.
+<!-- /skill-kit:release -->
 
 ## License
 
