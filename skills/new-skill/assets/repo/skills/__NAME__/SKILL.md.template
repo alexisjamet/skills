@@ -1,0 +1,8 @@
+---
+name: {{NAME}}
+description: "{{SKILL_DESCRIPTION}}"
+---
+
+# {{TITLE}}
+
+TODO: what the skill does, step by step, written for Claude.
