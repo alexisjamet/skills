@@ -96,13 +96,15 @@ load_list() { if [ -f "$LIST" ]; then cat "$LIST"; else printf '# To do\n'; fi; 
 
 # One writer at a time. A lock left by a killed process is taken over after a minute.
 lock() {
-  local i=0
-  mkdir -p "$(dirname "$LIST")" 2>/dev/null || die 2 "cannot write in $(dirname "$LIST")"
+  local i=0 dir
+  dir=$(dirname "$LIST")
+  mkdir -p "$dir" 2>/dev/null && [ -w "$dir" ] || die 2 "cannot write in $dir"
   while ! mkdir "$LIST.lock" 2>/dev/null; do
     i=$((i + 1))
+    [ "$i" -lt 300 ] || die 2 "the list stays locked: $LIST.lock"
+    # Released between our mkdir and now: try again at once.
+    [ -d "$LIST.lock" ] || continue
     if [ -n "$(find "$LIST.lock" -maxdepth 0 -mmin +1 2>/dev/null)" ]; then rmdir "$LIST.lock" 2>/dev/null || true; continue; fi
-    [ -d "$LIST.lock" ] || [ "$i" -lt 3 ] || die 2 "cannot write in $(dirname "$LIST")"
-    [ "$i" -lt 150 ] || die 2 "the list stays locked: $LIST.lock"
     sleep 0.1 2>/dev/null || sleep 1
   done
   locked=1

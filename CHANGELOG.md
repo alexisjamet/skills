@@ -15,3 +15,7 @@ Les skills sont regroupés dans un seul dépôt et un seul plugin, `alexisjamet`
 
 - **catch-up** (repris de la version 1.2.1) et **todo** (repris de la version 2.1.2) : sans changement de comportement. Les commandes deviennent `/alexisjamet:catch-up` et `/alexisjamet:todo` ; `/catch-up` et `/todo` fonctionnent toujours.
 - **new-skill** (repris de la version 1.1.0) : il ajoute un skill à ce dépôt (`skills/NOM/`, `docs/NOM.md`, ligne du README) au lieu de créer un dépôt par skill, et aligne ou publie ce dépôt. `check.py` vérifie que chaque skill a sa page et figure dans le README avec son zip.
+
+### Corrigé
+
+- **todo** : sous charge, une écriture concurrente dans la file locale (`todo.sh`) pouvait abandonner avec « cannot write » et perdre la tâche, quand le verrou se libérait juste au moment où elle le testait. Elle réessaie désormais. Le test de concurrence, lancé pour la première fois en CI, l'a révélé.
