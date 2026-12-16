@@ -153,6 +153,11 @@ def check_skills(root):
         error("skills/", "no skill folder")
     for name in names:
         path = f"skills/{name}/SKILL.md"
+        hidden = sorted(os.path.relpath(os.path.join(d, f), root) for d, dirs, files in os.walk(os.path.join(root, "skills", name))
+                        for f in files + dirs if f.startswith("."))
+        if hidden:
+            error(f"skills/{name}/", "hidden files or folders, which claude.ai's marketplace validation refuses "
+                  "(a nested .claude-plugin/ above all): " + ", ".join(hidden))
         try:
             text = read(root, path)
         except FileNotFoundError:

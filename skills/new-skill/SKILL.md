@@ -1,8 +1,6 @@
 ---
 name: new-skill
-description: "Add a skill to the skills repository, align that repository on the shared standard, or prepare a release: plugin, skills.sh, claude.ai zips, versions, release workflow."
-disable-model-invocation: true
-argument-hint: "[idea for a new skill | update | release]"
+description: "Add a skill to the user's skills repository, align that repository on the shared standard, or prepare a release: plugin, skills.sh, claude.ai zips, versions, release workflow. Use when the user types /new-skill, asks to create or publish a new skill, or asks to update or release their skills repository."
 allowed-tools: 'Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/scaffold.py *) Bash(python3 "${CLAUDE_SKILL_DIR}/scripts/scaffold.py" *) Bash(python3 .github/scripts/check.py *)'
 ---
 
@@ -12,7 +10,7 @@ The user's skills live together in one GitHub repository (`OWNER/skills`), which
 
 `scaffold.py` is in this skill's directory (`${CLAUDE_SKILL_DIR}`). [`references/standard.md`](references/standard.md) is the specification: read it before changing the repository's layout, manifests or workflow.
 
-Pick the mode from what follows `/new-skill`:
+Pick the mode from what follows `/new-skill`, or from what the user asked:
 
 | Argument | Mode |
 | --- | --- |

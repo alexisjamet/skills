@@ -12,7 +12,8 @@ fill_todos() { sed -i 's/^- TODO$/- Something./; s/^| TODO |/| Something |/; s/^
 G="git -c user.name=t -c user.email=t@t"
 
 for f in .github/workflows/release.yml .github/scripts/check.py; do
-  cmp -s "$here/$f" "$here/skills/new-skill/assets/repo/$f" || fail "$f differs from assets/repo/$f: run scaffold.py update ."
+  a=$(sed "s#^\.#dot-#; s#/\.#/dot-#g" <<<"$f")
+  cmp -s "$here/$f" "$here/skills/new-skill/assets/repo/$a" || fail "$f differs from assets/repo/$a: run scaffold.py update ."
 done
 out=$(python3 "$scaffold" update "$here")
 grep -q 'already up to date' <<<"$out" || fail "this repository is not up to date: $out"
@@ -53,6 +54,9 @@ fi
 rm -rf "$d/docs/other.md"
 out=$(python3 "$d/.github/scripts/check.py" 2>&1 || true)
 grep -q 'docs/other.md' <<<"$out" || fail "a skill without its page passed"
+mkdir -p "$d/skills/other/assets/.claude-plugin" && echo '{}' > "$d/skills/other/assets/.claude-plugin/plugin.json"
+out=$(python3 "$d/.github/scripts/check.py" 2>&1 || true)
+grep -q 'hidden files' <<<"$out" || fail "a hidden folder in a skill passed"
 
 # An old-style repository: version in the marketplace, a skills list, no blocks, another workflow.
 o="$tmp/old"; mkdir -p "$o/.claude-plugin" "$o/skills/old" "$o/docs" "$o/.github/workflows"
