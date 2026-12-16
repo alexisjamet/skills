@@ -1,6 +1,6 @@
 ---
-name: catch-up
-description: "Point de reprise en français d'une session longue, publié dans un artefact mis à jour à chaque appel : objet, avancement vérifié, liens à tester, décisions validées ou prises par Claude, points d'attention, actions à mener. À utiliser quand l'utilisateur tape /catch-up, demande où en est la session ou un récapitulatif, ou revient sur une session dont il a perdu le fil."
+name: catchup
+description: "Point de reprise en français d'une session longue, publié dans un artefact mis à jour à chaque appel : objet, avancement vérifié, liens à tester, décisions validées ou prises par Claude, points d'attention, actions à mener. À utiliser quand l'utilisateur tape /catchup, demande où en est la session ou un récapitulatif, ou revient sur une session dont il a perdu le fil."
 ---
 
 # Catch-up : point de reprise de session
@@ -64,7 +64,7 @@ jq -r --arg s "$S" 'select(.type=="assistant" and (.isSidechain|not) and .timest
 
 En mise à jour, ces commandes ne montrent que ce qui s'est passé depuis le dernier point. La demande initiale est déjà dans l'artefact : reprends-la telle quelle. Les liens et l'état git, eux, se vérifient de nouveau en entier (étapes 2 et 3), car ils changent sans que la conversation le dise.
 
-Lis la sortie en entier, par morceaux si elle est longue. Sans `jq`, cherche dans le fichier avec `grep`. Laisse de côté l'invocation de catch-up elle-même et les tours méta.
+Lis la sortie en entier, par morceaux si elle est longue. Sans `jq`, cherche dans le fichier avec `grep`. Laisse de côté l'invocation de catchup elle-même et les tours méta.
 
 Hors de Claude Code (Claude Desktop, claude.ai, autres outils), ou si le transcript est introuvable, appuie-toi sur le contexte de la conversation. Signale alors dans le point de reprise que le début de la session peut n'être connu que par un résumé.
 

@@ -32,9 +32,9 @@ OWNER/skills
 | repository | `OWNER/skills` | `alexisjamet/skills` |
 | plugin (`plugin.json` `name`) and marketplace (`marketplace.json` `name`) | the owner, lower case | `alexisjamet` |
 | plugin id | `PLUGIN@MARKETPLACE` | `alexisjamet@alexisjamet` |
-| skill (folder and `name:`) | kebab-case, at most 64 characters, no `claude` or `anthropic` | `catch-up` |
-| commands | `/PLUGIN:NAME` as a plugin, `/NAME` as well when no other command has that name, and with skills.sh | `/catch-up` |
-| zip | `NAME.zip`, with `NAME/` at its top level | `catch-up.zip` |
+| skill (folder and `name:`) | kebab-case, at most 64 characters, no `claude` or `anthropic` | `catchup` |
+| commands | `/PLUGIN:NAME` as a plugin, `/NAME` as well when no other command has that name, and with skills.sh | `/catchup` |
+| zip | `NAME.zip`, with `NAME/` at its top level | `catchup.zip` |
 
 ## Manifests
 

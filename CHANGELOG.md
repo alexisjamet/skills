@@ -2,6 +2,12 @@
 
 Chaque version est taguée `vX.Y.Z` ; le même numéro est la `version` de `.claude-plugin/plugin.json`, partagée par tous les skills, et c'est lui qui fait recevoir la mise à jour aux utilisateurs du plugin. Les versions suivent le [versionnage sémantique](https://semver.org/lang/fr/) : majeure pour une rupture, mineure pour un ajout (un nouveau skill compris), correctif sinon. Chaque ligne nomme son skill.
 
+## 2.0.0 — 2026-12-16
+
+### Modifié
+
+- **catchup** : le skill `catch-up` s'appelle désormais `catchup`, sans tiret. Les commandes deviennent `/catchup` et `/alexisjamet:catchup`, le zip `catchup.zip` et l'option skills.sh `--skill catchup`. C'est une rupture pour qui tapait `/catch-up`, d'où la version majeure. Les points de reprise déjà publiés restent reconnus et mis à jour : leur titre et leurs balises `catch-up-*` ne changent pas.
+
 ## 1.0.0 — 2026-12-14
 
 Les skills sont regroupés dans un seul dépôt et un seul plugin, `alexisjamet`, qui remplace les dépôts `catch-up-skill`, `todo-skill` et `new-skill`. L'historique git de chacun est conservé, et leurs anciens changelogs sont dans `docs/history/`.

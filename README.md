@@ -5,7 +5,7 @@ Skills pour Claude Code, Claude Desktop et claude.ai : reprendre une session lon
 <!-- skill-kit:skills fr -->
 | Skill | Lancement | Ce qu'il fait |
 | --- | --- | --- |
-| [catch-up](docs/catch-up.md) | `/catch-up` ou automatique | Point de reprise en français d'une session longue, publié dans un artefact mis à jour à chaque appel : objet, avancement vérifié, liens à tester, décisions validées ou prises par Claude, points d'attention, actions à mener. |
+| [catchup](docs/catchup.md) | `/catchup` ou automatique | Point de reprise en français d'une session longue, publié dans un artefact mis à jour à chaque appel : objet, avancement vérifié, liens à tester, décisions validées ou prises par Claude, points d'attention, actions à mener. |
 | [new-skill](docs/new-skill.md) | `/new-skill` seulement | Add a skill to the skills repository, align that repository on the shared standard, or prepare a release: plugin, skills.sh, claude.ai zips, versions, release workflow. |
 | [todo](docs/todo.md) | `/todo` ou automatique | Queue tasks for one or several projects without interrupting the current work, and run independent ones in parallel with background agents; each task ends in an open pull request. |
 <!-- /skill-kit:skills -->
@@ -39,7 +39,7 @@ Pour Cursor, Codex, OpenCode et les autres agents compatibles avec les skills, o
 
 ```bash
 npx skills@latest add alexisjamet/skills                    # choisit les skills et les agents
-npx skills@latest add alexisjamet/skills --skill catch-up     # un seul skill
+npx skills@latest add alexisjamet/skills --skill catchup     # un seul skill
 ```
 
 `-a claude-code` (ou `cursor`, `codex`, `opencode`…) choisit les agents d'avance, et `-g` installe pour tous vos projets plutôt que pour le dossier courant. Choisissez une seule voie, plugin ou skills.sh : avec les deux, chaque skill est installé deux fois.
@@ -47,7 +47,7 @@ npx skills@latest add alexisjamet/skills --skill catch-up     # un seul skill
 ### Claude Desktop et claude.ai
 
 1. Téléchargez le zip du skill, joint à chaque [release](https://github.com/alexisjamet/skills/releases/latest) :
-   - [catch-up.zip](https://github.com/alexisjamet/skills/releases/latest/download/catch-up.zip)
+   - [catchup.zip](https://github.com/alexisjamet/skills/releases/latest/download/catchup.zip)
    - [new-skill.zip](https://github.com/alexisjamet/skills/releases/latest/download/new-skill.zip)
    - [todo.zip](https://github.com/alexisjamet/skills/releases/latest/download/todo.zip)
    N'utilisez pas le bouton « Download ZIP » de GitHub : son archive contient tout le dépôt et n'est pas reconnue comme un skill.
