@@ -153,6 +153,11 @@ def check_skills(root):
         error("skills/", "no skill folder")
     for name in names:
         path = f"skills/{name}/SKILL.md"
+        hidden = sorted(os.path.relpath(os.path.join(d, f), root) for d, dirs, files in os.walk(os.path.join(root, "skills", name))
+                        for f in files + dirs if f.startswith("."))
+        if hidden:
+            error(f"skills/{name}/", "hidden files or folders, which claude.ai's marketplace validation refuses "
+                  "(a nested .claude-plugin/ above all): " + ", ".join(hidden))
         try:
             text = read(root, path)
         except FileNotFoundError:
@@ -193,11 +198,6 @@ def check_skills(root):
                      "keep one trigger per branch and aim for 500 at most")
         if "allowed-tools" in data and not isinstance(data["allowed-tools"], str):
             error(path, "allowed-tools must be one space-separated string")
-        hidden = sorted(os.path.relpath(os.path.join(d, f), root) for d, dirs, files in os.walk(os.path.join(root, "skills", name))
-                        for f in files + dirs if f.startswith("."))
-        if hidden:
-            error(f"skills/{name}/", "hidden files or folders, which claude.ai's marketplace validation refuses "
-                  "(a nested .claude-plugin/ above all): " + ", ".join(hidden))
         lines = text.count("\n")
         if lines > 500:
             warn(path, f"{lines} lines: move what only some cases need to references/ (500 lines at most is advised)")
