@@ -2,6 +2,25 @@
 
 Chaque version est taguée `vX.Y.Z` ; le même numéro est la `version` de `.claude-plugin/plugin.json`, partagée par tous les skills, et c'est lui qui fait recevoir la mise à jour aux utilisateurs du plugin. Les versions suivent le [versionnage sémantique](https://semver.org/lang/fr/) : majeure pour une rupture, mineure pour un ajout (un nouveau skill compris), correctif sinon. Chaque ligne nomme son skill.
 
+## 2.1.0 — 2026-12-16
+
+Repris de la PR #15 de Vincent Vercamer sur `todo-skill`, pour parler le format de liste de tâches de `pyduan/agentic-organization`.
+
+### Modifié
+
+- **todo** : les ids ont quatre caractères, une lettre, un chiffre, une lettre, un chiffre (`k7q2`). Une ligne se lit ainsi aussi comme un id du format `^id` de `pyduan/agentic-organization`, dont l'analyseur en veut de quatre à huit. Les ids à trois caractères déjà dans une file restent valides.
+- **todo** : `drop` ne supprime plus la tâche. Elle est cochée avec `dropped: <raison>` et gardée. Les tâches terminées ne sont plus effacées au bout de 7 jours : `/todo` et la page montrent celles de la dernière semaine, parce que la raison de la fin d'une tâche vaut plus, plus tard, que la coche.
+- **todo** : le bouton « Remove » de la page devient « Drop » et fait de même.
+
+### Ajouté
+
+- **todo** : les questions ouvertes reviennent. Chaque confirmation et chaque rapport se termine par les tâches `[?]` qui attendent encore une réponse de l'utilisateur.
+- **todo** : `todo.sh questions` affiche les lignes bloquées, et rien quand il n'y en a pas ; `todo.sh drop <id> [raison]`.
+
+### Corrigé
+
+- **todo** et **catchup** : la page de la file et le gabarit du point de reprise utilisent les polices du système au lieu de les charger depuis Google Fonts. Ouvrir une de ces pages ne contacte plus aucun serveur tiers. Les points de reprise déjà publiés gardent leur police jusqu'à leur recréation.
+
 ## 2.0.0 — 2026-12-16
 
 ### Modifié
