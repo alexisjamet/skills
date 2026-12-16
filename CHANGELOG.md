@@ -17,6 +17,10 @@ Repris de la PR #15 de Vincent Vercamer sur `todo-skill`, pour parler le format 
 - **todo** : les questions ouvertes reviennent. Chaque confirmation et chaque rapport se termine par les tâches `[?]` qui attendent encore une réponse de l'utilisateur.
 - **todo** : `todo.sh questions` affiche les lignes bloquées, et rien quand il n'y en a pas ; `todo.sh drop <id> [raison]`.
 
+### Corrigé
+
+- **todo** et **catchup** : la page de la file et le gabarit du point de reprise utilisent les polices du système au lieu de les charger depuis Google Fonts. Ouvrir une de ces pages ne contacte plus aucun serveur tiers. Les points de reprise déjà publiés gardent leur police jusqu'à leur recréation.
+
 ## 2.0.0 — 2026-12-16
 
 ### Modifié
