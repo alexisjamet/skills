@@ -2,22 +2,13 @@
 
 Rules for the frontmatter and body of a `SKILL.md`, and for the files it points to. They distil Matt Pocock's [`writing-for-agents`](https://github.com/mattpocock/skills/tree/main/skills/productivity/writing-for-agents) and Cloudflare's [contributing guide](https://github.com/cloudflare/skills/blob/main/CONTRIBUTING.md). Apply every rule; the checklist at the end is how you know you are done.
 
-## 1. Invocation: who can start the skill
+## 1. Frontmatter: what claude.ai accepts
 
-Decide this first: it shapes the description.
+Keep to the keys that Anthropic's skill validator accepts (`quick_validate.py` in the `skill-creator` skill): `name`, `description`, and when needed `allowed-tools` (one space-separated string), `license`, `compatibility`, `metadata`. claude.ai refused this repository as a marketplace while a skill carried Claude Code's own keys (`disable-model-invocation`, `argument-hint`), and `check.py` refuses them.
 
-| | user-invoked | model-invoked |
-| --- | --- | --- |
-| Who starts it | only a person typing `/name` | the model on its own, another skill, or a person |
-| Frontmatter | `disable-model-invocation: true` | nothing to add |
-| `description` | human-facing: one line, what it does, 200 characters at most | model-facing: what it does, then the triggers (section 2) |
-| Cost | none in context; the person must remember it exists | its description sits in every conversation's context |
+Every skill can therefore be started by the model as well as by a person typing `/name`, and its description alone decides when. A skill that acts outward (creates repositories, publishes, sends, merges) narrows its triggers to an explicit request: "Use only when the user types /name or asks in so many words to …", and its body ends on something the user reviews (a pull request, a draft) rather than on the outward act itself.
 
-The test: **could the model usefully reach for this skill on its own?** When yes, model-invoked. When the skill only ever runs because someone typed its name, or it acts outward (creates repositories, publishes, sends) and should start only on request, user-invoked. `argument-hint: "[what to pass]"` shows a person what to type after the name.
-
-A user-invoked skill is out of reach for every other skill: a step that needs one tells the user to run `/name`.
-
-## 2. The description of a model-invoked skill
+## 2. The description
 
 It is a pointer that stays loaded in every conversation, and its wording alone decides when the skill fires.
 
@@ -42,7 +33,7 @@ It is a pointer that stays loaded in every conversation, and its wording alone d
 
 **Deterministic work in scripts.** Put in `scripts/` anything a script does more reliably than prose (parsing, formatting, locking, stamping time), call it as `${CLAUDE_SKILL_DIR}/scripts/…`, and add "this skill's directory" as the fallback wording for agents without that variable. List the script in `allowed-tools` so it runs without a prompt, and test it in `tests/`.
 
-**Calling another skill.** Write "Call the Skill tool with `name`", one call per skill (two skills, two calls). This only reaches model-invoked skills.
+**Calling another skill.** Write "Call the Skill tool with `name`", one call per skill (two skills, two calls).
 
 **Outside Claude Code.** Say what the skill does where there is no shell, no repository or no `gh` (claude.ai, Desktop), and mirror it in the README's compatibility table.
 
@@ -54,8 +45,8 @@ Read every line and ask whether it still bears on what the skill does. Remove ex
 
 Done when every answer is yes:
 
-1. The invocation was chosen with the test of section 1, and the frontmatter matches it.
-2. The description leads with what the skill is and has one trigger per branch (model-invoked), or is one line (user-invoked).
+1. The frontmatter holds only the keys of section 1.
+2. The description leads with what the skill is and has one trigger per branch, narrowed to an explicit request when the skill acts outward.
 3. Every step ends on a completion criterion you could check.
 4. Material only some branches need lives in `references/`, behind a pointer that says when to read it.
 5. Every prohibition left is a hard guardrail, with its positive target beside it.

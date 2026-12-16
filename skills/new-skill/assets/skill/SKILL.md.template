@@ -1,7 +1,7 @@
 ---
 name: {{NAME}}
 description: "{{SKILL_DESCRIPTION}}"
-{{INVOCATION}}---
+---
 
 # {{TITLE}}
 

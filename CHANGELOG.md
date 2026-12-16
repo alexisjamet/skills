@@ -2,6 +2,12 @@
 
 Chaque version est taguée `vX.Y.Z` ; le même numéro est la `version` de `.claude-plugin/plugin.json`, partagée par tous les skills, et c'est lui qui fait recevoir la mise à jour aux utilisateurs du plugin. Les versions suivent le [versionnage sémantique](https://semver.org/lang/fr/) : majeure pour une rupture, mineure pour un ajout (un nouveau skill compris), correctif sinon. Chaque ligne nomme son skill.
 
+## 2.2.0 — 2026-12-16
+
+### Modifié
+
+- **new-skill** : le standard ne propose plus de skill lancé par l'utilisateur seulement. `disable-model-invocation` et `argument-hint` empêchaient claude.ai d'accepter le dépôt comme marketplace. `check.py` refuse désormais toute clé d'en-tête en dehors de celles du validateur de skills d'Anthropic (`name`, `description`, `allowed-tools`, `license`, `compatibility`, `metadata`). Un skill qui agit au dehors (publier, créer un dépôt) limite ses déclencheurs à une demande explicite et finit sur une pull request. `scaffold.py add` perd son option `--invocation`, et le tableau des skills du README dit « `/nom` ou automatique » pour tous.
+
 ## 2.1.1 — 2026-12-16
 
 ### Corrigé
