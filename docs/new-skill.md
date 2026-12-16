@@ -8,7 +8,7 @@ Ajoute un skill à ce dépôt, aligne le dépôt sur le standard, ou prépare un
 /new-skill release
 ```
 
-La première ligne crée `skills/pr-digest/` (par exemple), sa page `docs/pr-digest.md` et sa ligne dans le README, écrit le skill selon les règles d'écriture, monte la version et ouvre la pull request. À la fusion, la release part avec un zip par skill. La deuxième remet les fichiers gérés à jour. La troisième prépare une version. Le skill ne se lance que si vous tapez `/new-skill` : il modifie le dépôt et publie, ce qui ne doit arriver que sur demande.
+La première ligne crée `skills/pr-digest/` (par exemple), sa page `docs/pr-digest.md` et sa ligne dans le README, écrit le skill selon les règles d'écriture, monte la version et ouvre la pull request. À la fusion, la release part avec un zip par skill. La deuxième remet les fichiers gérés à jour. La troisième prépare une version. Claude le lance aussi quand vous lui demandez de créer, mettre à jour ou publier un skill. Chaque mode finit sur une pull request que vous relisez, sauf la création d'un dépôt neuf, dont le premier commit va directement sur `main`.
 
 ## Ce que fait le skill
 

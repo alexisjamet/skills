@@ -2,6 +2,12 @@
 
 Chaque version est taguée `vX.Y.Z` ; le même numéro est la `version` de `.claude-plugin/plugin.json`, partagée par tous les skills, et c'est lui qui fait recevoir la mise à jour aux utilisateurs du plugin. Les versions suivent le [versionnage sémantique](https://semver.org/lang/fr/) : majeure pour une rupture, mineure pour un ajout (un nouveau skill compris), correctif sinon. Chaque ligne nomme son skill.
 
+## 2.1.1 — 2026-12-16
+
+### Corrigé
+
+- **new-skill** : claude.ai refusait d'ajouter le dépôt comme marketplace (« 1 plugin failed validation »), alors que `claude plugin validate --strict` l'acceptait. Deux causes probables sont retirées. D'abord, les modèles de fichiers cachés du skill (`assets/repo/.claude-plugin/`, `.github/`, `.gitignore`) s'appellent maintenant `dot-claude-plugin/`, `dot-github/` et `dot-gitignore` ; `scaffold.py` leur redonne leur nom en les copiant, et `check.py` refuse désormais tout fichier caché dans un skill. Ensuite, l'en-tête du skill ne contient plus `disable-model-invocation` ni `argument-hint`. Claude peut donc aussi lancer new-skill quand on lui demande de créer, mettre à jour ou publier un skill.
+
 ## 2.1.0 — 2026-12-16
 
 Repris de la PR #15 de Vincent Vercamer sur `todo-skill`, pour parler le format de liste de tâches de `pyduan/agentic-organization`.

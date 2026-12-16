@@ -39,6 +39,16 @@ def asset(*parts):
         return f.read()
 
 
+# Hidden files and folders sit in assets/repo/ as dot-NAME: a skill that carries a
+# .claude-plugin/ or a .github/ of its own fails claude.ai's marketplace validation.
+def stored(rel):
+    return "/".join("dot-" + p[1:] if p.startswith(".") else p for p in rel.split("/"))
+
+
+def served(rel):
+    return "/".join("." + p[4:] if p.startswith("dot-") else p for p in rel.replace(os.sep, "/").split("/"))
+
+
 def fill(text, values):
     return re.sub(r"\{\{([A-Z_]+)\}\}", lambda m: values.get(m.group(1), m.group(0)), text)
 
@@ -140,7 +150,7 @@ def init(args):
             src = os.path.join(dirpath, f)
             rel = os.path.relpath(src, tree)
             text = fill(asset("repo", rel), values if rel.endswith(".json") else dict(values, AUTHOR=author))
-            write(os.path.join(target, rel), text, os.stat(src).st_mode & 0o777)
+            write(os.path.join(target, served(rel)), text, os.stat(src).st_mode & 0o777)
     title = args.title or f"{args.owner} skills"
     write(os.path.join(target, "README.md"), fill(asset("readme", f"README.{args.lang}.md"), {"TITLE": title, "DESCRIPTION": description}))
     write(os.path.join(target, "CHANGELOG.md"), fill(asset("changelog", f"CHANGELOG.{args.lang}.md"), values))
@@ -186,8 +196,8 @@ def update(args):
     changed, todo = [], []
 
     for rel in MANAGED:
-        src, dst = os.path.join(ASSETS, "repo", rel), os.path.join(root, rel)
-        new = asset("repo", rel)
+        src, dst = os.path.join(ASSETS, "repo", stored(rel)), os.path.join(root, rel)
+        new = asset("repo", stored(rel))
         old = open(dst, encoding="utf-8").read() if os.path.exists(dst) else None
         if old != new:
             write(dst, new, os.stat(src).st_mode & 0o777)
@@ -236,7 +246,7 @@ def update(args):
 
     gitignore = os.path.join(root, ".gitignore")
     lines = open(gitignore, encoding="utf-8").read().splitlines() if os.path.exists(gitignore) else []
-    missing = [l for l in asset("repo", ".gitignore").splitlines() if l and l not in lines]
+    missing = [l for l in asset("repo", stored(".gitignore")).splitlines() if l and l not in lines]
     if missing:
         write(gitignore, "\n".join(lines + missing) + "\n")
         changed.append(".gitignore")
