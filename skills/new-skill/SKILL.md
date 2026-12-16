@@ -23,14 +23,13 @@ All three work in the **skills repository**: the current repository when it has 
 ## Add
 
 1. **Settle the skill.** From the conversation, work out what the skill does and when it runs; ask the user, in one message, only for what you cannot infer. Then decide and state:
-   - **invocation**, with the test in [`references/writing.md`](references/writing.md), section 1: model-invoked, or user-invoked for a skill that only runs when typed or that acts outward;
    - **name**: kebab-case, short, the command people will type, not already in `skills/`, without `claude` or `anthropic`;
-   - **description**, written by the rules of `references/writing.md`, section 2.
+   - **description**, written by the rules of [`references/writing.md`](references/writing.md), sections 1 and 2: triggers narrowed to an explicit request when the skill acts outward.
 
    Done when each of these has a value the user has seen.
 2. **Scaffold** from the repository's root:
    ```bash
-   python3 ${CLAUDE_SKILL_DIR}/scripts/scaffold.py add . --name NAME --invocation model --description "DESCRIPTION"
+   python3 ${CLAUDE_SKILL_DIR}/scripts/scaffold.py add . --name NAME --description "DESCRIPTION"
    ```
    It creates `skills/NAME/SKILL.md` and `docs/NAME.md`, and adds the skill to the README's list and install instructions.
 3. **Write what is the skill's own**, following [`references/writing.md`](references/writing.md):
@@ -50,7 +49,7 @@ All three work in the **skills repository**: the current repository when it has 
    - **README without a block**: put the two markers it names where that section belongs, then run `update` again;
    - **another workflow** that publishes releases or zips: delete it, the standard one does both; a workflow with another job stays;
    - **a skill without its page**: write `docs/NAME.md` from `assets/skill/doc.LANG.md`.
-3. Review each `SKILL.md` against [`references/writing.md`](references/writing.md), invocation and description first. A change to `skills/` ships with a new version: see *Release*.
+3. Review each `SKILL.md` against [`references/writing.md`](references/writing.md), frontmatter and description first. A change to `skills/` ships with a new version: see *Release*.
 4. Check as in *Add*, step 5, and deliver on a branch with a pull request.
 
 Done when `scaffold.py update .` prints `already up to date`, `check.py` passes, and the pull request is open.

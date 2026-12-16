@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # skills/new-skill/scripts/scaffold.py: init gives a repository that passes check.py once its
 # TODOs are written; add puts a skill in the README, the install block and the zips; update is
-# idempotent and fixes an old-style repository; the invocation and version rules hold; and the
+# idempotent and fixes an old-style repository; the frontmatter and version rules hold; and the
 # managed files of this repository are the ones in assets/.
 set -euo pipefail
 here=$(cd "$(dirname "$0")/.." && pwd)
@@ -22,15 +22,14 @@ for lang in fr en; do
   d="$tmp/$lang"
   python3 "$scaffold" init "$d" --owner someone --lang "$lang" --description 'Skills "x": a test.' >/dev/null
   python3 "$scaffold" add "$d" --name demo-thing --description 'Does a thing. Use when the user asks for a thing.' >/dev/null
-  python3 "$scaffold" add "$d" --name other --invocation user --description 'Does another thing.' >/dev/null
+  python3 "$scaffold" add "$d" --name other --description 'Does another thing. Use only when the user types /other.' >/dev/null
   r="$d/README.md"
   grep -q 'claude plugin install someone --marketplace someone/skills' "$r" || fail "plugin install ($lang)"
   grep -q 'someone@someone' "$r" || fail "plugin id ($lang)"
   grep -q 'npx skills@latest add someone/skills --skill demo-thing' "$r" || fail "skills.sh ($lang)"
   grep -q 'releases/latest/download/other.zip' "$r" || fail "zip link ($lang)"
   grep -q '| \[demo-thing\](docs/demo-thing.md) | `/demo-thing` .* | Does a thing. |' "$r" || fail "skills table ($lang)"
-  grep -q '| \[other\](docs/other.md) | `/other` [a-z]* |' "$r" || fail "user-invoked row ($lang)"
-  grep -qx 'disable-model-invocation: true' "$d/skills/other/SKILL.md" || fail "--invocation user ($lang)"
+  grep -q '| \[other\](docs/other.md) | `/other` .* | Does another thing. |' "$r" || fail "second row ($lang)"
   (cd "$d" && git init -q && git add -A)
   if python3 "$d/.github/scripts/check.py" >/dev/null; then fail "the TODOs of a fresh scaffold must fail the check ($lang)"; fi
   fill_todos "$r" "$d"/skills/*/SKILL.md "$d"/docs/*.md
@@ -41,11 +40,11 @@ for lang in fr en; do
   [ -f "$d/dist/other.zip" ] || fail "one zip per skill ($lang)"
 done
 
-# The invocation and frontmatter rules.
+# The frontmatter rules.
 d="$tmp/fr"
-sed -i "s/^description: .*/description: \"$(printf 'x%.0s' {1..250})\"/" "$d/skills/other/SKILL.md"
+sed -i "s/^description: .*/&\ndisable-model-invocation: true/" "$d/skills/other/SKILL.md"
 out=$(python3 "$d/.github/scripts/check.py" 2>&1 || true)
-grep -q 'user-invoked' <<<"$out" || fail "a long user-invoked description passed"
+grep -q 'skill validator, which claude.ai.s marketplace refuses: disable-model-invocation' <<<"$out" || fail "disable-model-invocation passed"
 if python3 -c 'import yaml' 2>/dev/null; then
   printf -- '---\nname: other\nname: twice\ndescription: d\n---\n' > "$d/skills/other/SKILL.md"
   out=$(python3 "$d/.github/scripts/check.py" 2>&1 || true)

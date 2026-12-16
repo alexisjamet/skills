@@ -22,6 +22,7 @@ import zipfile
 
 SEMVER = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$")
 KEBAB = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+SPEC_KEYS = {"name", "description", "license", "compatibility", "metadata", "allowed-tools"}
 CHANGELOG_HEADING = re.compile(r"^## (\d+\.\d+\.\d+) [—–-] (\d{4}-\d{2}-\d{2})\s*$", re.M)
 PLACEHOLDER = re.compile(r"^(?:- |\| )?TODO\b", re.M)
 REPO_URL = re.compile(r"^https://github\.com/([A-Za-z0-9-]+)/([A-Za-z0-9._-]+?)(?:\.git)?/?$")
@@ -186,16 +187,14 @@ def check_skills(root):
                 error(path, f"description is {len(desc)} characters, 1024 at most")
             if "<" in desc or ">" in desc:
                 error(path, "description holds angle brackets, which claude.ai strips as XML tags")
-            # Invocation (references/writing.md in new-skill): a user-invoked skill has a one-line,
-            # human-facing description; a model-invoked one stays short, being loaded in every conversation.
-            invocation = data.get("disable-model-invocation", False)
-            if not isinstance(invocation, bool):
-                error(path, "disable-model-invocation must be true or false")
-            elif invocation and (len(desc) > 200 or "\n" in desc.strip()):
-                error(path, f"user-invoked (disable-model-invocation: true): the description must be one line of 200 characters at most, not {len(desc)}")
-            elif not invocation and len(desc) > 500:
-                warn(path, f"model-invoked description of {len(desc)} characters: it is loaded in every conversation; "
+            if len(desc) > 500:
+                warn(path, f"description of {len(desc)} characters: it is loaded in every conversation; "
                      "keep one trigger per branch and aim for 500 at most")
+        # The keys of Anthropic's skill validator only (skill-creator, quick_validate.py) (references/writing.md in new-skill, section 1):
+        # claude.ai refused the marketplace while a skill had Claude Code's own.
+        extra = sorted(set(data) - SPEC_KEYS)
+        if extra:
+            error(path, f"frontmatter keys outside those of Anthropic's skill validator, which claude.ai's marketplace refuses: {', '.join(extra)}")
         if "allowed-tools" in data and not isinstance(data["allowed-tools"], str):
             error(path, "allowed-tools must be one space-separated string")
         lines = text.count("\n")

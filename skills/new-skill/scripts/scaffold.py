@@ -4,7 +4,7 @@ one GitHub repository, one Claude Code plugin and marketplace, every skill in sk
 
   scaffold.py init DIR --owner OWNER [--repo skills] [--plugin NAME] [--author AUTHOR]
                        [--lang fr|en] [--title TEXT] [--description TEXT]
-  scaffold.py add ROOT --name NAME --description TEXT [--invocation model|user] [--lang fr|en]
+  scaffold.py add ROOT --name NAME --description TEXT [--lang fr|en]
   scaffold.py update ROOT [--lang fr|en]
 
 init writes a new, empty repository into DIR (empty, or holding only .git).
@@ -28,8 +28,8 @@ MANAGED = [".github/workflows/release.yml", ".github/scripts/check.py"]
 KEBAB = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 BLOCKS = ("skills", "install", "release")
 TABLE = {
-    "fr": ("| Skill | Lancement | Ce qu'il fait |", "`/{n}` ou automatique", "`/{n}` seulement"),
-    "en": ("| Skill | Started by | What it does |", "`/{n}` or automatically", "`/{n}` only"),
+    "fr": ("| Skill | Lancement | Ce qu'il fait |", "`/{n}` ou automatique"),
+    "en": ("| Skill | Started by | What it does |", "`/{n}` or automatically"),
 }
 TRIGGER = re.compile(r"\s+(Use when|Use it when|À utiliser|A utiliser)\b.*$", re.S)
 
@@ -78,7 +78,7 @@ def dump_json(path, new, old):
 
 
 def skill_frontmatter(root, name):
-    """name, description and invocation of a skill, read without PyYAML (simple frontmatter only)."""
+    """name and description of a skill, read without PyYAML (simple frontmatter only)."""
     text = open(os.path.join(root, "skills", name, "SKILL.md"), encoding="utf-8").read()
     block = text[4:text.find("\n---", 4)] if text.startswith("---\n") else ""
     data = {}
@@ -100,12 +100,11 @@ def summary(description):
 
 
 def skills_block(root, lang):
-    head, auto, typed = TABLE[lang]
+    head, started = TABLE[lang]
     rows = [head, "| --- | --- | --- |"]
     for name in skill_names(root):
         fm = skill_frontmatter(root, name)
-        started = (typed if str(fm.get("disable-model-invocation", "")).lower() == "true" else auto).format(n=name)
-        rows.append(f"| [{name}](docs/{name}.md) | {started} | {summary(fm.get('description', ''))} |")
+        rows.append(f"| [{name}](docs/{name}.md) | {started.format(n=name)} | {summary(fm.get('description', ''))} |")
     return f"<!-- skill-kit:skills {lang} -->\n" + "\n".join(rows) + "\n<!-- /skill-kit:skills -->"
 
 
@@ -172,13 +171,12 @@ def add(args):
         "TITLE": args.name.replace("-", " ").capitalize(),
         "DESCRIPTION": args.description,
         "SKILL_DESCRIPTION": json_str(args.description),
-        "INVOCATION": "disable-model-invocation: true\n" if args.invocation == "user" else "",
     }
     write(skill, fill(asset("skill", "SKILL.md.template"), values))
     doc = os.path.join(root, "docs", f"{args.name}.md")
     if not os.path.exists(doc):
         write(doc, fill(asset("skill", f"doc.{lang}.md"), values))
-    print(f"added skills/{args.name}/SKILL.md and docs/{args.name}.md ({args.invocation}-invoked)")
+    print(f"added skills/{args.name}/SKILL.md and docs/{args.name}.md")
     update(argparse.Namespace(root=root, lang=args.lang))
 
 
@@ -304,8 +302,6 @@ def main():
     a.add_argument("root")
     a.add_argument("--name", required=True)
     a.add_argument("--description", required=True)
-    a.add_argument("--invocation", choices=("model", "user"), default="model",
-                   help="user: only a person typing /name starts the skill (references/writing.md)")
     a.add_argument("--lang", choices=("fr", "en"))
     u = sub.add_parser("update")
     u.add_argument("root")
