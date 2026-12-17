@@ -2,6 +2,12 @@
 
 Chaque version est taguée `vX.Y.Z` ; le même numéro est la `version` de `.claude-plugin/plugin.json`, partagée par tous les skills, et c'est lui qui fait recevoir la mise à jour aux utilisateurs du plugin. Les versions suivent le [versionnage sémantique](https://semver.org/lang/fr/) : majeure pour une rupture, mineure pour un ajout (un nouveau skill compris), correctif sinon. Chaque ligne nomme son skill.
 
+## 2.2.1 — 2026-12-17
+
+### Modifié
+
+- **catchup** : le point de reprise est beaucoup plus court et se lit en une minute. Quatre sections au lieu de sept, dans l'ordre d'utilité : « À toi de jouer » (5 actions au plus, risques en tête), « Choix faits sans toi » (5 au plus, seulement ceux qu'on pourrait vouloir autrement ou coûteux à défaire), « Liens » (4 au plus) et « Avancement » (3 lignes). Les décisions déjà validées et la section « Points d'attention » disparaissent : un risque devient une action. Chaque ligne fait 20 mots au plus et ne reste que si elle change ce que l'utilisateur va faire. La réponse dans la conversation tient en trois lignes. Un point de reprise publié dans l'ancien format est réécrit dans le nouveau à sa prochaine mise à jour.
+
 ## 2.2.0 — 2026-12-16
 
 ### Modifié

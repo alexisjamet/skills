@@ -10,17 +10,14 @@ Ou, sans nommer le skill : « on en est où ? », « rappelle-moi le contexte »
 
 ## Ce que fait le skill
 
-Le point de reprise couvre :
+Une page courte, lisible en une minute, en quatre sections :
 
-1. l'objet de la session : la demande initiale, le problème, le périmètre et ses évolutions ;
-2. l'état d'avancement, vérifié dans git ;
-3. les liens pour tester et relire : artefacts, interface déployée ou locale, PR, branche, fichiers produits, chacun vérifié ;
-4. les décisions validées par l'utilisateur ;
-5. les décisions prises par Claude sans validation, à valider ou corriger ;
-6. les points d'attention : sécurité, actions irréversibles, travail non poussé, etc. ;
-7. **ce que l'utilisateur doit faire maintenant** : une liste priorisée d'actions étiquetées [Décider], [Tester], [Relire], [Relancer] ou [Répondre], chacune avec le lien ou la commande exacte.
+1. **À toi de jouer** : 5 actions au plus, risques en tête, étiquetées [Risque], [Décider], [Tester], [Relire] ou [Répondre], chacune avec le lien ou la commande exacte ;
+2. **Choix faits sans toi** : seulement ceux qu'on pourrait vouloir autrement ou coûteux à défaire, avec l'alternative écartée ;
+3. **Liens** : les livrables à tester ou relire, chacun vérifié ;
+4. **Avancement** : fait, reste à faire, état git vérifié.
 
-Le format est court et entièrement numéroté, pour qu'on puisse répondre par numéro (« OK pour 5.2 »). Dans la conversation, Claude ne donne que le lien de l'artefact, une phrase de synthèse et la première action à mener.
+En tête, deux phrases : l'objectif de la session et où on en est. Une ligne n'est gardée que si elle change ce que l'utilisateur va faire ; les décisions qu'il a déjà validées n'y figurent pas. Tout est numéroté pour répondre par numéro (« choix 2 : non »). Dans la conversation, Claude ne donne que le lien de l'artefact, la phrase de synthèse et la première action.
 
 Le skill tient dans [`skills/catchup/SKILL.md`](../skills/catchup/SKILL.md), sans script ; le gabarit de la page, qui ne sert qu'à la création, est dans [`references/gabarit.html`](../skills/catchup/references/gabarit.html). Dans Claude Code, il relit le transcript brut de la session (`~/.claude/projects/…/<session-id>.jsonl`) avec `jq`. La demande initiale reste ainsi exacte même après une compaction du contexte.
 
