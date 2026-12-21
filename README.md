@@ -5,7 +5,7 @@ Skills pour Claude Code, Claude Desktop et claude.ai : reprendre une session lon
 <!-- skill-kit:skills fr -->
 | Skill | Lancement | Ce qu'il fait |
 | --- | --- | --- |
-| [catchup](docs/catchup.md) | `/catchup` ou automatique | Point de reprise en français d'une session longue, publié dans un artefact court mis à jour à chaque appel : où on en est, ce que l'utilisateur doit faire, les choix faits sans lui, les liens à tester. |
+| [catchup](docs/catchup.md) | `/catchup` ou automatique | Point de reprise en français d'une session longue, donné dans la conversation en quelques lignes : où on en est, ce que l'utilisateur doit faire, les choix faits sans lui, les liens à tester. |
 | [new-skill](docs/new-skill.md) | `/new-skill` ou automatique | Add a skill to the user's skills repository, align that repository on the shared standard, or prepare a release: plugin, skills.sh, claude.ai zips, versions, release workflow. |
 | [todo](docs/todo.md) | `/todo` ou automatique | Queue tasks for one or several projects without interrupting the current work, and run independent ones in parallel with background agents; each task ends in an open pull request. |
 <!-- /skill-kit:skills -->

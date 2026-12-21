@@ -2,6 +2,12 @@
 
 Chaque version est taguée `vX.Y.Z` ; le même numéro est la `version` de `.claude-plugin/plugin.json`, partagée par tous les skills, et c'est lui qui fait recevoir la mise à jour aux utilisateurs du plugin. Les versions suivent le [versionnage sémantique](https://semver.org/lang/fr/) : majeure pour une rupture, mineure pour un ajout (un nouveau skill compris), correctif sinon. Chaque ligne nomme son skill.
 
+## 2.3.0 — 2026-12-21
+
+### Modifié
+
+- **catchup** : le point de reprise est donné dans la conversation, en 20 lignes au plus, et ne crée plus d'artefact. Il garde les mêmes blocs : « En bref », « À toi de jouer », « Choix faits sans toi », « Liens » et « Avancement ». Un nouvel appel ne relit que ce qui a suivi le point précédent, et ajoute « Depuis le dernier point ». Les points de reprise déjà publiés en artefact ne sont plus mis à jour.
+
 ## 2.2.1 — 2026-12-17
 
 ### Modifié
